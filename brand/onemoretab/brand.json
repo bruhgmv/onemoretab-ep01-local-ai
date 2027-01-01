@@ -1,0 +1,37 @@
+{
+  "name": "OneMoreTab",
+  "handle": "@OneMoreTab67",
+  "series": "OneMoreTab Episode #1",
+  "look": "Tactile Editorial Tech",
+  "palette": {
+    "canvas_dark": "#14171D",
+    "card_dark": "#1E232D",
+    "card_border": "#323A4A",
+    "active_accent": "#F6D32D",
+    "canvas_light": "#F7F8FA",
+    "ink_light": "#111318",
+    "ink_light_2": "#525B6B",
+    "card_light": "#FFFFFF",
+    "card_light_border": "#DDE2EA",
+    "text_dark": "#F4F6F9",
+    "muted_dark": "#9AA4B5",
+    "signal_amber": "#F6D32D",
+    "tab_cobalt": "#2D6BFF",
+    "pass_mint": "#22C55E",
+    "overflow_coral": "#EF4444"
+  },
+  "fonts": {
+    "display": { "family": "Inter Tight", "weights": [700, 800, 900], "tracking": "-0.025em" },
+    "body": { "family": "Plus Jakarta Sans", "weights": [500, 600, 700] },
+    "mono": { "family": "JetBrains Mono", "weights": [500, 700] }
+  },
+  "chrome": {
+    "tier_tab_bar": { "active_from": 243, "active_to": 544, "tiers": ["8 GB", "16 GB", "32 GB", "64 GB+"], "y": 28 }
+  },
+  "rules": [
+    "Signal amber is the signature highlight; dark ink on amber.",
+    "Mint only for safe/fit/100% GPU. Coral only for trap/spill/OOM/limit.",
+    "Cobalt for structural/technical/MoE/Apple Silicon.",
+    "Free fonts only. Code-generated SFX only. No invented benchmarks."
+  ]
+}

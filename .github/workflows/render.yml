@@ -1,0 +1,125 @@
+name: Render Episode 01
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ep01-render
+  cancel-in-progress: true
+
+env:
+  HF_VERSION: 0.10.85
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install audio deps
+        run: pip install numpy
+      - name: Build mix (VO + sparse SFX, -14 LUFS)
+        run: python tools/build_audio.py
+      - name: Upload mix
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-mix
+          path: audio/mix.wav
+          retention-days: 2
+
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ensure Chrome for render
+        run: npx --yes hyperframes@${{ env.HF_VERSION }} browser ensure
+      - name: Render shard ${{ matrix.shard }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          S=$(( matrix.shard * 84 ))
+          E=$(( S + 84 ))
+          if [ "$E" -gt 671 ]; then E=671; fi
+          if [ "$S" -ge 671 ]; then S=664; fi
+          echo "shard ${{ matrix.shard }}: $S -> $E"
+          mkdir -p renders
+          npx --yes hyperframes@${{ env.HF_VERSION }} render . \
+            -o "renders/shard_${{ matrix.shard }}.mp4" \
+            --start "$S" --end "$E" \
+            --quality delivery --workers 4 --strict
+          ls -lh renders/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: renders/shard_${{ matrix.shard }}.mp4
+          retention-days: 2
+
+  finalize:
+    needs: [audio, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install QA deps
+        run: pip install numpy pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-mix
+          path: audio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: renders
+          merge-multiple: true
+      - name: Concat shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh renders/
+          rm -f renders/list.txt
+          for i in 0 1 2 3 4 5 6 7; do
+            echo "file 'shard_${i}.mp4'" >> renders/list.txt
+          done
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i renders/list.txt \
+            -c copy -movflags +faststart out/render_silent.mp4
+          ffprobe -v error -select_streams v:0 -count_frames \
+            -show_entries stream=nb_read_frames,r_frame_rate,width,height -of default=nw=1 out/render_silent.mp4
+      - name: Finalize (mux + encode, H.264 yuv420p, AAC 320k)
+        run: |
+          python tools/finalize.py --video out/render_silent.mp4 --audio audio/mix.wav \
+            --out out/onemoretab_ep01_local_ai_8_to_64gb.mp4 --target social
+      - name: QA (loudness, peak, cues, frames)
+        run: |
+          python tools/qa.py out/onemoretab_ep01_local_ai_8_to_64gb.mp4 \
+            --cues audio/cues.json --sfx audio/sfx.wav --lufs -14 || true
+          ffmpeg -hide_banner -i out/onemoretab_ep01_local_ai_8_to_64gb.mp4 2>&1 | tail -n 20
+      - name: Upload final
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: out/onemoretab_ep01_local_ai_8_to_64gb.mp4
+          retention-days: 30
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --title "OneMoreTab EP01 — Local AI 8GB to 64GB" --notes "Auto-rendered by GitHub Actions."
+          gh release upload v1.0 out/onemoretab_ep01_local_ai_8_to_64gb.mp4 --clobber

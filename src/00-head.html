@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Can Your Laptop Actually Run Free Local AI? (8GB to 64GB Guide) — OneMoreTab EP01</title>
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans.ttf") format("truetype"); font-weight: 200 800; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      :root {
+        --bg: #14171D; --surf: #1E232D; --bd: #323A4A; --ink: #F4F6F9; --mut: #9AA4B5;
+        --amb: #F6D32D; --cob: #2D6BFF; --mint: #22C55E; --cor: #EF4444;
+        --paper: #F7F8FA; --pink: #111318; --pink2: #525B6B; --cardl: #FFFFFF; --bdl: #DDE2EA;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); font-family: "Plus Jakarta Sans", sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+      .abs { position: absolute; }
+      .scene { position: absolute; inset: 0; opacity: 0; }
+      .disp { font-family: "Inter Tight", sans-serif; }
+      .mono { font-family: "JetBrains Mono", monospace; }
+      .uc { text-transform: uppercase; }
+      .eyebrow { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--amb); }
+      .eyebrow.dark { color: var(--pink); }
+      .h1 { font: 900 112px/0.95 "Inter Tight", sans-serif; letter-spacing: -.025em; text-transform: uppercase; }
+      .h2 { font: 800 68px/1.0 "Inter Tight", sans-serif; letter-spacing: -.025em; }
+      .h3 { font: 800 44px/1.05 "Inter Tight", sans-serif; letter-spacing: -.02em; }
+      .card { background: var(--surf); border: 1px solid var(--bd); border-radius: 20px; }
+      .cardL { background: var(--cardl); border: 1px solid var(--bdl); border-radius: 20px; color: var(--pink); }
+      .muted { color: var(--mut); }
+      .amber { color: var(--amb); } .cobalt { color: var(--cob); } .mint { color: var(--mint); } .coral { color: var(--cor); }
+      .b-amber { border-color: var(--amb); } .b-cobalt { border-color: var(--cob); } .b-mint { border-color: var(--mint); } .b-coral { border-color: var(--cor); }
+      .tag { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 10px; font: 700 22px "JetBrains Mono", monospace; letter-spacing: .02em; white-space: nowrap; }
+      .tag-amber { background: var(--amb); color: #111318; }
+      .tag-cobalt { background: rgba(45,107,255,.18); color: #8FB0FF; border: 1px solid rgba(45,107,255,.55); }
+      .tag-mint { background: rgba(34,197,94,.15); color: #6EE7A0; border: 1px solid rgba(34,197,94,.5); }
+      .tag-coral { background: rgba(239,68,68,.15); color: #FF8E8E; border: 1px solid rgba(239,68,68,.55); }
+      .tag-slate { background: #262C38; color: var(--mut); border: 1px solid var(--bd); }
+      .track { position: relative; border-radius: 10px; background: #0E1117; border: 1px solid var(--bd); overflow: hidden; }
+      .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; transform-origin: 0 50%; }
+      .hatch-coral { background-image: repeating-linear-gradient(135deg, rgba(239,68,68,.85) 0 10px, rgba(239,68,68,.28) 10px 20px); }
+      .hatch-mut { background-image: repeating-linear-gradient(135deg, rgba(154,164,181,.55) 0 8px, rgba(154,164,181,.16) 8px 16px); }
+      .hatch-ink { background-image: repeating-linear-gradient(135deg, rgba(17,19,24,.55) 0 8px, rgba(17,19,24,.14) 8px 16px); }
+
+      /* backgrounds */
+      #darkbg { position: absolute; inset: 0; background: var(--bg); }
+      #dots-dark { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.6px); background-size: 32px 32px; }
+      #dots-light { position: absolute; inset: 0; background-image: radial-gradient(rgba(17,19,24,.10) 1px, transparent 1.6px); background-size: 32px 32px; opacity: 0; }
+      #paperbg { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+      #grain { position: absolute; inset: 0; background: url("noise.png"); opacity: .035; pointer-events: none; }
+      #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 75% at 50% 45%, transparent 55%, rgba(0,0,0,.42) 100%); pointer-events: none; opacity: 0; }
+      #brandmark { position: absolute; left: 96px; top: 1006px; font: 700 20px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); opacity: 0; }
+
+      /* persistent 4-tier tab bar */
+      #tabwrap { position: absolute; left: 0; top: 0; width: 1920px; height: 96px; opacity: 0; }
+      #tabbar { position: absolute; left: 560px; top: 28px; width: 800px; height: 58px; display: flex; gap: 6px; padding: 5px 6px; border-radius: 14px; background: #101319; border: 1px solid var(--bd); }
+      .ttab { position: relative; flex: 1; display: grid; place-items: center; border-radius: 9px; font: 700 23px "JetBrains Mono", monospace; color: var(--mut); opacity: .45; }
+      #tabknob { position: absolute; left: 6px; top: 5px; width: 190px; height: 48px; border-radius: 9px; background: var(--surf); border: 1px solid #3A4356; border-top: 3px solid var(--amb); }
+      #tabknob .knoblabel { position: absolute; inset: 0; display: grid; place-items: center; font: 700 23px "JetBrains Mono", monospace; color: var(--ink); opacity: 0; }
+      #tabknob .knoblabel.on { opacity: 1; }
+      .ttab span { position: relative; z-index: 0; }
+    </style>
+    <style>
+      /* sc1 */
+      #s1card { left: 140px; top: 190px; width: 580px; padding: 34px 36px; }
+      #s1card .k { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--mut); }
+      #s1card .t { margin-top: 16px; font: 800 52px/1.02 "Inter Tight", sans-serif; letter-spacing: -.025em; }
+      #s1receipt { left: 140px; top: 560px; width: 460px; height: 172px; padding: 26px 30px; background: #222834; border: 1px solid var(--bd); border-radius: 16px; }
+      #s1receipt .l { font: 600 20px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+      #s1receipt .v { position: relative; display: inline-block; margin-top: 10px; font: 700 64px "Inter Tight", sans-serif; letter-spacing: -.02em; }
+      #s1strike { position: absolute; left: -6px; right: -6px; top: 52%; height: 9px; border-radius: 5px; background: var(--cor); transform-origin: 0 50%; transform: scaleX(0); }
+      #s1tab { left: 740px; top: 210px; width: 820px; height: 470px; padding: 0; overflow: hidden; opacity: 0; }
+      #s1tab .tb { height: 62px; display: flex; align-items: center; gap: 14px; padding: 0 24px; border-bottom: 1px solid var(--bd); background: #1A1F28; }
+      .tdot { width: 13px; height: 13px; border-radius: 50%; background: #3C4658; }
+      .lockicon { width: 26px; height: 26px; }
+      #s1tb-name { font: 600 22px "JetBrains Mono", monospace; color: var(--mut); }
+      #s1badge { margin-left: auto; }
+      #s1chat { position: absolute; left: 44px; top: 96px; right: 44px; }
+      #s1msg1 { width: 360px; padding: 18px 24px; border-radius: 16px 16px 4px 16px; background: #2A3140; font: 600 26px "Plus Jakarta Sans", sans-serif; margin-left: auto; }
+      #s1msg2 { margin-top: 22px; width: 520px; padding: 22px 24px; border-radius: 16px 16px 16px 4px; background: #171C25; border: 1px solid var(--bd); }
+      .tybar { height: 16px; border-radius: 8px; background: #55617A; margin: 10px 0; }
+      #s1laptop { left: 680px; top: 150px; width: 940px; height: 600px; }
+      #s1lid { position: absolute; inset: 0; border: 3px solid #C9D2E0; border-radius: 28px; opacity: 0; }
+      #s1deck { position: absolute; left: -74px; top: 600px; width: 1088px; height: 26px; border-radius: 0 0 22px 22px; background: #C9D2E0; opacity: 0; }
+      #s1check { left: 1520px; top: 650px; width: 104px; height: 104px; border-radius: 50%; background: var(--mint); display: grid; place-items: center; opacity: 0; }
+      #s1dl { left: 740px; top: 790px; width: 820px; opacity: 0; }
+      #s1dl .l { display: flex; justify-content: space-between; font: 600 24px "JetBrains Mono", monospace; color: var(--mut); margin-bottom: 12px; }
+      #s1dl .tr { height: 18px; }
+      #s1offline { left: 1590px; top: 210px; opacity: 0; }
+      #s1pill1 { left: 740px; top: 890px; opacity: 0; }
+      #s1pill2 { left: 1220px; top: 890px; opacity: 0; }
+      #s1ring { left: 640px; top: 110px; width: 1020px; height: 720px; border: 2px dashed rgba(246,211,45,.55); border-radius: 44px; opacity: 0; }
+      #s1grp { position: absolute; inset: 0; transform-origin: 50% 50%; }
+      /* sc2 */
+      #catchbar { position: absolute; left: 0; top: 130px; width: 1920px; height: 240px; background: var(--amb); transform-origin: 0 50%; opacity: 0; }
+      #catchbar .t { position: absolute; left: 140px; top: 0; height: 240px; display: flex; align-items: center; font: 900 168px "Inter Tight", sans-serif; letter-spacing: -.03em; color: #111318; }
+      #catchsub { left: 146px; top: 400px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--mut); opacity: 0; }
+      #snappy { left: 96px; top: 300px; width: 820px; height: 430px; padding: 40px 44px; opacity: 0; }
+      #snappy .lab { display: flex; justify-content: space-between; align-items: baseline; }
+      #paint { left: 1004px; top: 300px; width: 820px; height: 430px; padding: 40px 44px; opacity: 0; }
+      #paint .lab { display: flex; justify-content: space-between; align-items: baseline; }
+      .panelbar { height: 34px; margin-top: 42px; }
+      #sndots { position: relative; height: 40px; margin-top: 56px; }
+      #sndots i { position: absolute; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: #2A3140; }
+      .paintiz { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cor); }
+      #paintcur { width: 4px; height: 44px; background: var(--cor); position: absolute; top: -5px; }
+      #spec { left: 530px; top: 230px; width: 860px; height: 600px; padding: 44px 48px; opacity: 0; transform-origin: 50% 45%; }
+      #spec .st { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--mut); }
+      .specrow { display: flex; align-items: center; justify-content: space-between; height: 84px; border-bottom: 1px solid #2A3140; font: 700 34px "JetBrains Mono", monospace; }
+      .specrow span:first-child { font: 600 28px "Plus Jakarta Sans", sans-serif; letter-spacing: .02em; }
+      #fmemrow { position: relative; margin: 0 -18px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; }
+      #memnums { opacity: 0; color: var(--ink); font: 700 34px "JetBrains Mono", monospace; }
+      #mem100 { margin-top: 26px; opacity: 0; }
+      #mem100 .tr { position: relative; height: 46px; overflow: hidden; }
+      .specrow { opacity: .35; }
+      .memseg { height: 100%; border-radius: 6px; display: grid; place-items: center; font: 700 24px "JetBrains Mono", monospace; color: #111318; }
+      #promptline { margin-top: 22px; font: 700 32px "JetBrains Mono", monospace; color: var(--mut); opacity: 0; }
+      /* sc3 tiers */
+      #s3head { left: 96px; top: 108px; opacity: 0; }
+      #tiergrid { position: absolute; left: 96px; top: 268px; width: 1728px; height: 500px; transform-origin: 0 50%; }
+      .tcard { position: absolute; top: 0; width: 408px; height: 500px; padding: 34px 32px; opacity: 0; }
+      .tcard .tn { font: 900 112px "Inter Tight", sans-serif; letter-spacing: -.03em; opacity: 0; }
+      .tcard .tpill { position: absolute; left: 32px; bottom: 34px; opacity: 0; }
+      .tcard .tline { position: absolute; left: 32px; top: 180px; width: 90px; height: 4px; background: var(--bd); }
+      #cloudtab { left: 1520px; top: 300px; width: 330px; height: 430px; padding: 34px 28px; opacity: 0; background: rgba(45,107,255,.07); border: 2px solid var(--cob); border-radius: 20px; }
+      /* sc4 light */
+      #s4head { left: 140px; top: 120px; }
+      #s4head .eyebrow { color: var(--pink2); }
+      #s4head h1 { margin: 14px 0 0; font: 900 118px "Inter Tight", sans-serif; letter-spacing: -.03em; color: var(--pink); text-transform: uppercase; }
+      #ram8 { left: 200px; top: 520px; width: 1400px; height: 150px; border: 3px solid var(--pink); border-radius: 16px; background: #fff; opacity: 0; }
+      #ram8lab { left: 200px; top: 452px; font: 700 28px "JetBrains Mono", monospace; color: var(--pink); opacity: 0; }
+      .blk { position: absolute; top: 10px; bottom: 10px; border-radius: 10px; display: grid; place-items: center; text-align: center; font: 700 26px "JetBrains Mono", monospace; opacity: 0; }
+      #blkModel { left: 12px; width: 868px; background: #111318; color: #F4F6F9; }
+      #blkKV { left: 862px; width: 300px; background: var(--amb); color: #111318; }
+      #blkOS { left: 1166px; width: 340px; background: #525B6B; color: #fff; }
+      #oomzone { left: 1660px; top: 520px; width: 180px; height: 150px; border-radius: 6px 16px 16px 6px; opacity: 0; }
+      #oomzone .ol { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px "JetBrains Mono", monospace; color: #fff; background: rgba(239,68,68,.35); }
+      #fitTag { left: 900px; top: 400px; opacity: 0; }
+      #fitTag.tag-slate { background: #EDF0F5; color: var(--pink2); border-color: #D5DCE6; }
+      #s4cap { left: 200px; top: 740px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--pink2); opacity: 0; }
+      /* sc5 buckets */
+      #s5top { left: 140px; top: 88px; opacity: 0; }
+      #s5top .eyebrow { color: var(--pink2); }
+      .bucket { position: absolute; top: 250px; height: 600px; background: #fff; border: 1px solid var(--bdl); border-radius: 22px; padding: 34px 32px; color: var(--pink); opacity: 0; }
+      .bucket .bh { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--pink2); }
+      .bucket .bt { margin-top: 10px; font: 800 44px "Inter Tight", sans-serif; letter-spacing: -.02em; }
+      #b1 { left: 140px; width: 620px; }
+      #b2 { left: 800px; width: 420px; }
+      #b3 { left: 1260px; width: 420px; }
+      #b1 .nl { position: absolute; left: 32px; top: 170px; width: 556px; height: 150px; }
+      #q4chip { left: 32px; top: 360px; opacity: 0; }
+      #q4chip.tag-amber { background: var(--amb); color: #111318; }
+      .q4chipL { background: var(--amb) !important; color: #111318 !important; border: 0; }
+      #q4vis { position: absolute; left: 32px; top: 430px; width: 556px; height: 120px; opacity: 0; }
+      #fp16 { position: absolute; left: 0; top: 22px; width: 230px; height: 76px; border-radius: 10px; background: #C9D0DB; display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: var(--pink); }
+      #q4blk { position: absolute; left: 380px; top: 22px; width: 130px; height: 76px; border-radius: 10px; background: #111318; display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: var(--amb); }
+      #q4arrow { position: absolute; left: 250px; top: 30px; width: 110px; height: 60px; }
+      #mostint { left: 32px; top: 556px; font: 700 22px "JetBrains Mono", monospace; letter-spacing: .08em; color: var(--pink2); opacity: 0; }
+      #trapflag { left: 500px; top: 210px; padding: 12px 22px; background: var(--amb); color: #111318; font: 800 26px "Inter Tight", sans-serif; letter-spacing: .04em; transform: rotate(-8deg); opacity: 0; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+      #eq { left: 1004px; top: 300px; width: 960px; opacity: 0; }
+      #eq .big { font: 900 96px "Inter Tight", sans-serif; letter-spacing: -.03em; color: var(--pink); }
+      #eq .slash { position: relative; display: inline-block; }
+      #eqsl { position: absolute; left: -8px; top: 52%; width: 118%; height: 12px; background: var(--cor); transform: rotate(-14deg) scaleX(0); transform-origin: 0 50%; }
+      #eqsub { margin-top: 16px; font: 700 46px "JetBrains Mono", monospace; color: var(--cor); }
+      #bitswrap { left: 1004px; top: 300px; width: 820px; height: 420px; opacity: 0; }
+      #bitsbars { position: absolute; left: 0; bottom: 70px; width: 790px; height: 300px; display: flex; align-items: flex-end; gap: 22px; }
+      .bitbar { width: 78px; height: 300px; position: relative; }
+      .bitbar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-radius: 8px 8px 0 0; background: #C3CBD8; }
+      .bitbar em { position: absolute; bottom: -48px; left: 0; right: 0; text-align: center; font: 700 22px "JetBrains Mono", monospace; font-style: normal; color: var(--pink2); }
+      #avgline { position: absolute; left: 0; top: 118px; width: 790px; border-top: 3px dashed var(--cor); opacity: 0; }
+      #avglab { position: absolute; left: 0; top: 64px; font: 700 32px "JetBrains Mono", monospace; color: var(--pink); opacity: 0; }
+      #thumb { left: 1230px; top: 782px; width: 570px; padding: 24px 28px; background: #111318; border-radius: 16px; opacity: 0; }
+      #thumb .k { font: 700 20px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mut); }
+      #thumb .v { margin-top: 8px; font: 700 40px "JetBrains Mono", monospace; color: var(--amb); }
+      #kvfill { position: absolute; left: 32px; bottom: 44px; width: 356px; border-radius: 10px; background: var(--amb); height: 0; }
+      #kvlab { position: absolute; left: 32px; bottom: 60px; width: 356px; text-align: center; font: 700 24px "JetBrains Mono", monospace; color: #111318; opacity: 0; }
+      #kvghost { position: absolute; left: 32px; right: 32px; top: 250px; border-top: 3px dotted var(--pink2); opacity: 0; }
+      #kvghostlab { position: absolute; right: 32px; top: 212px; font: 700 19px "JetBrains Mono", monospace; letter-spacing: .06em; color: var(--pink2); opacity: 0; }
+      #pdfchip { position: absolute; left: 56px; top: 196px; padding: 10px 16px; background: #111318; color: #fff; border-radius: 10px; font: 700 22px "JetBrains Mono", monospace; opacity: 0; }
+      #kvtok { position: absolute; left: 32px; top: 300px; width: 356px; text-align: center; font: 700 28px "JetBrains Mono", monospace; color: var(--pink); opacity: 0; }
+      #kvrim { position: absolute; inset: 0; border-radius: 22px; border: 4px solid var(--cor); opacity: 0; pointer-events: none; }
+      .oschip { padding: 18px 24px; border-radius: 12px; background: #F1F3F7; border: 1px solid var(--bdl); font: 700 28px "Plus Jakarta Sans", sans-serif; color: var(--pink); margin-bottom: 16px; opacity: 0; }
+      #budget { left: 140px; top: 430px; width: 1640px; opacity: 0; }
+      #budget .bt { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--pink2); margin-bottom: 18px; }
+      #bbar { position: relative; width: 1640px; height: 150px; border-radius: 16px; overflow: hidden; border: 3px solid var(--pink); background: #fff; display: flex; }
+      .bseg { position: relative; height: 100%; display: grid; place-items: center; text-align: center; font: 700 27px "JetBrains Mono", monospace; white-space: nowrap; transform-origin: 0 50%; }
+      #bseg1 { width: 1010px; background: var(--cob); color: #fff; }
+      #bseg2 { width: 250px; background: var(--amb); color: #111318; }
+      #bseg3 { width: 380px; background: #D5DBE5; color: var(--pink); }
+      #not95 { position: absolute; left: 1496px; top: 178px; opacity: 0; }
+      #not95 .m { position: absolute; left: 4px; top: 12px; width: 100%; font: 700 30px "JetBrains Mono", monospace; color: var(--cor); white-space: nowrap; }
+      #not95x { position: absolute; left: -4px; top: 32px; width: 190px; height: 6px; background: var(--cor); transform: rotate(-4deg) scaleX(0); transform-origin: 0 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="671" data-fps="30">
+      <div id="darkbg"></div>
+      <div id="dots-dark"></div>
+      <div id="paperbg"></div>
+      <div id="dots-light"></div>
+      <div id="vig"></div>
+      <div id="grain"></div>
+
+      <!-- persistent chrome -->
+      <div id="brandmark">ONEMORETAB · EP 01</div>
+      <div id="tabwrap">
+        <div id="tabbar">
+          <div id="tabknob"><div class="knoblabel on" id="kl0">8 GB</div><div class="knoblabel" id="kl1">16 GB</div><div class="knoblabel" id="kl2">32 GB</div><div class="knoblabel" id="kl3">64 GB+</div></div>
+          <div class="ttab"><span>8 GB</span></div>
+          <div class="ttab"><span>16 GB</span></div>
+          <div class="ttab"><span>32 GB</span></div>
+          <div class="ttab"><span>64 GB+</span></div>
+        </div>
+      </div>

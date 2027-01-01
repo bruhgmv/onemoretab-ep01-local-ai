@@ -1,0 +1,8 @@
+node_modules/
+.hyperframes/
+out/
+renders/
+audio/*.wav
+__pycache__/
+*.pyc
+tools/_patch*.py

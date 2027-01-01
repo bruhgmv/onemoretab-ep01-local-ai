@@ -1,0 +1,29 @@
+{
+  "brand": "onemoretab",
+  "mood": "tactile-editorial-tech",
+  "css": {
+    "bg": "#14171D",
+    "paper": "#F7F8FA",
+    "surface": "#1E232D",
+    "border": "#323A4A",
+    "ink": "#F4F6F9",
+    "muted": "#9AA4B5",
+    "accent": "#F6D32D",
+    "cobalt": "#2D6BFF",
+    "mint": "#22C55E",
+    "coral": "#EF4444",
+    "ink-light": "#111318",
+    "ink-light-2": "#525B6B",
+    "card-light": "#FFFFFF",
+    "border-light": "#DDE2EA",
+    "display": "\"Inter Tight\", sans-serif",
+    "body": "\"Plus Jakarta Sans\", sans-serif",
+    "mono": "\"JetBrains Mono\", monospace"
+  },
+  "layout": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "safe": { "x": 96, "y": 72, "bottomRightClear": [1640, 920] }
+  }
+}

@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Can Your Laptop Actually Run Free Local AI? (8GB to 64GB Guide) — OneMoreTab EP01</title>
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Plus Jakarta Sans"; src: url("fonts/PlusJakartaSans.ttf") format("truetype"); font-weight: 200 800; }
+      @font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; }
+      :root {
+        --bg: #14171D; --surf: #1E232D; --bd: #323A4A; --ink: #F4F6F9; --mut: #9AA4B5;
+        --amb: #F6D32D; --cob: #2D6BFF; --mint: #22C55E; --cor: #EF4444;
+        --paper: #F7F8FA; --pink: #111318; --pink2: #525B6B; --cardl: #FFFFFF; --bdl: #DDE2EA;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); font-family: "Plus Jakarta Sans", sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+      .abs { position: absolute; }
+      .scene { position: absolute; inset: 0; opacity: 0; }
+      .disp { font-family: "Inter Tight", sans-serif; }
+      .mono { font-family: "JetBrains Mono", monospace; }
+      .uc { text-transform: uppercase; }
+      .eyebrow { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--amb); }
+      .eyebrow.dark { color: var(--pink); }
+      .h1 { font: 900 112px/0.95 "Inter Tight", sans-serif; letter-spacing: -.025em; text-transform: uppercase; }
+      .h2 { font: 800 68px/1.0 "Inter Tight", sans-serif; letter-spacing: -.025em; }
+      .h3 { font: 800 44px/1.05 "Inter Tight", sans-serif; letter-spacing: -.02em; }
+      .card { background: var(--surf); border: 1px solid var(--bd); border-radius: 20px; }
+      .cardL { background: var(--cardl); border: 1px solid var(--bdl); border-radius: 20px; color: var(--pink); }
+      .muted { color: var(--mut); }
+      .amber { color: var(--amb); } .cobalt { color: var(--cob); } .mint { color: var(--mint); } .coral { color: var(--cor); }
+      .b-amber { border-color: var(--amb); } .b-cobalt { border-color: var(--cob); } .b-mint { border-color: var(--mint); } .b-coral { border-color: var(--cor); }
+      .tag { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 10px; font: 700 22px "JetBrains Mono", monospace; letter-spacing: .02em; white-space: nowrap; }
+      .tag-amber { background: var(--amb); color: #111318; }
+      .tag-cobalt { background: rgba(45,107,255,.18); color: #8FB0FF; border: 1px solid rgba(45,107,255,.55); }
+      .tag-mint { background: rgba(34,197,94,.15); color: #6EE7A0; border: 1px solid rgba(34,197,94,.5); }
+      .tag-coral { background: rgba(239,68,68,.15); color: #FF8E8E; border: 1px solid rgba(239,68,68,.55); }
+      .tag-slate { background: #262C38; color: var(--mut); border: 1px solid var(--bd); }
+      .track { position: relative; border-radius: 10px; background: #0E1117; border: 1px solid var(--bd); overflow: hidden; }
+      .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; transform-origin: 0 50%; }
+      .hatch-coral { background-image: repeating-linear-gradient(135deg, rgba(239,68,68,.85) 0 10px, rgba(239,68,68,.28) 10px 20px); }
+      .hatch-mut { background-image: repeating-linear-gradient(135deg, rgba(154,164,181,.55) 0 8px, rgba(154,164,181,.16) 8px 16px); }
+      .hatch-ink { background-image: repeating-linear-gradient(135deg, rgba(17,19,24,.55) 0 8px, rgba(17,19,24,.14) 8px 16px); }
+
+      /* backgrounds */
+      #darkbg { position: absolute; inset: 0; background: var(--bg); }
+      #dots-dark { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.6px); background-size: 32px 32px; }
+      #dots-light { position: absolute; inset: 0; background-image: radial-gradient(rgba(17,19,24,.10) 1px, transparent 1.6px); background-size: 32px 32px; opacity: 0; }
+      #paperbg { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+      #grain { position: absolute; inset: 0; background: url("noise.png"); opacity: .035; pointer-events: none; }
+      #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 75% at 50% 45%, transparent 55%, rgba(0,0,0,.42) 100%); pointer-events: none; opacity: 0; }
+      #brandmark { position: absolute; left: 96px; top: 1006px; font: 700 20px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); opacity: 0; }
+
+      /* persistent 4-tier tab bar */
+      #tabwrap { position: absolute; left: 0; top: 0; width: 1920px; height: 96px; opacity: 0; }
+      #tabbar { position: absolute; left: 560px; top: 28px; width: 800px; height: 58px; display: flex; gap: 6px; padding: 5px 6px; border-radius: 14px; background: #101319; border: 1px solid var(--bd); }
+      .ttab { position: relative; flex: 1; display: grid; place-items: center; border-radius: 9px; font: 700 23px "JetBrains Mono", monospace; color: var(--mut); opacity: .45; }
+      #tabknob { position: absolute; left: 6px; top: 5px; width: 190px; height: 48px; border-radius: 9px; background: var(--surf); border: 1px solid #3A4356; border-top: 3px solid var(--amb); }
+      #tabknob .knoblabel { position: absolute; inset: 0; display: grid; place-items: center; font: 700 23px "JetBrains Mono", monospace; color: var(--ink); opacity: 0; }
+      #tabknob .knoblabel.on { opacity: 1; }
+      .ttab span { position: relative; z-index: 0; }
+    </style>
+    <style>
+      /* sc1 */
+      #s1card { left: 140px; top: 190px; width: 580px; padding: 34px 36px; }
+      #s1card .k { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--mut); }
+      #s1card .t { margin-top: 16px; font: 800 52px/1.02 "Inter Tight", sans-serif; letter-spacing: -.025em; }
+      #s1receipt { left: 140px; top: 560px; width: 460px; height: 172px; padding: 26px 30px; background: #222834; border: 1px solid var(--bd); border-radius: 16px; }
+      #s1receipt .l { font: 600 20px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+      #s1receipt .v { position: relative; display: inline-block; margin-top: 10px; font: 700 64px "Inter Tight", sans-serif; letter-spacing: -.02em; }
+      #s1strike { position: absolute; left: -6px; right: -6px; top: 52%; height: 9px; border-radius: 5px; background: var(--cor); transform-origin: 0 50%; transform: scaleX(0); }
+      #s1tab { left: 740px; top: 210px; width: 820px; height: 470px; padding: 0; overflow: hidden; opacity: 0; }
+      #s1tab .tb { height: 62px; display: flex; align-items: center; gap: 14px; padding: 0 24px; border-bottom: 1px solid var(--bd); background: #1A1F28; }
+      .tdot { width: 13px; height: 13px; border-radius: 50%; background: #3C4658; }
+      .lockicon { width: 26px; height: 26px; }
+      #s1tb-name { font: 600 22px "JetBrains Mono", monospace; color: var(--mut); }
+      #s1badge { margin-left: auto; }
+      #s1chat { position: absolute; left: 44px; top: 96px; right: 44px; }
+      #s1msg1 { width: 360px; padding: 18px 24px; border-radius: 16px 16px 4px 16px; background: #2A3140; font: 600 26px "Plus Jakarta Sans", sans-serif; margin-left: auto; }
+      #s1msg2 { margin-top: 22px; width: 520px; padding: 22px 24px; border-radius: 16px 16px 16px 4px; background: #171C25; border: 1px solid var(--bd); }
+      .tybar { height: 16px; border-radius: 8px; background: #55617A; margin: 10px 0; }
+      #s1laptop { left: 680px; top: 150px; width: 940px; height: 600px; }
+      #s1lid { position: absolute; inset: 0; border: 3px solid #C9D2E0; border-radius: 28px; opacity: 0; }
+      #s1deck { position: absolute; left: -74px; top: 600px; width: 1088px; height: 26px; border-radius: 0 0 22px 22px; background: #C9D2E0; opacity: 0; }
+      #s1check { left: 1520px; top: 650px; width: 104px; height: 104px; border-radius: 50%; background: var(--mint); display: grid; place-items: center; opacity: 0; }
+      #s1dl { left: 740px; top: 790px; width: 820px; opacity: 0; }
+      #s1dl .l { display: flex; justify-content: space-between; font: 600 24px "JetBrains Mono", monospace; color: var(--mut); margin-bottom: 12px; }
+      #s1dl .tr { height: 18px; }
+      #s1offline { left: 1590px; top: 210px; opacity: 0; }
+      #s1pill1 { left: 740px; top: 890px; opacity: 0; }
+      #s1pill2 { left: 1220px; top: 890px; opacity: 0; }
+      #s1ring { left: 640px; top: 110px; width: 1020px; height: 720px; border: 2px dashed rgba(246,211,45,.55); border-radius: 44px; opacity: 0; }
+      #s1grp { position: absolute; inset: 0; transform-origin: 50% 50%; }
+      /* sc2 */
+      #catchbar { position: absolute; left: 0; top: 130px; width: 1920px; height: 240px; background: var(--amb); transform-origin: 0 50%; opacity: 0; }
+      #catchbar .t { position: absolute; left: 140px; top: 0; height: 240px; display: flex; align-items: center; font: 900 168px "Inter Tight", sans-serif; letter-spacing: -.03em; color: #111318; }
+      #catchsub { left: 146px; top: 400px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--mut); opacity: 0; }
+      #snappy { left: 96px; top: 300px; width: 820px; height: 430px; padding: 40px 44px; opacity: 0; }
+      #snappy .lab { display: flex; justify-content: space-between; align-items: baseline; }
+      #paint { left: 1004px; top: 300px; width: 820px; height: 430px; padding: 40px 44px; opacity: 0; }
+      #paint .lab { display: flex; justify-content: space-between; align-items: baseline; }
+      .panelbar { height: 34px; margin-top: 42px; }
+      #sndots { position: relative; height: 40px; margin-top: 56px; }
+      #sndots i { position: absolute; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: #2A3140; }
+      .paintiz { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cor); }
+      #paintcur { width: 4px; height: 44px; background: var(--cor); position: absolute; top: -5px; }
+      #spec { left: 530px; top: 230px; width: 860px; height: 600px; padding: 44px 48px; opacity: 0; transform-origin: 50% 45%; }
+      #spec .st { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--mut); }
+      .specrow { display: flex; align-items: center; justify-content: space-between; height: 84px; border-bottom: 1px solid #2A3140; font: 700 34px "JetBrains Mono", monospace; }
+      .specrow span:first-child { font: 600 28px "Plus Jakarta Sans", sans-serif; letter-spacing: .02em; }
+      #fmemrow { position: relative; margin: 0 -18px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; }
+      #memnums { opacity: 0; color: var(--ink); font: 700 34px "JetBrains Mono", monospace; }
+      #mem100 { margin-top: 26px; opacity: 0; }
+      #mem100 .tr { position: relative; height: 46px; overflow: hidden; }
+      .specrow { opacity: .35; }
+      .memseg { height: 100%; border-radius: 6px; display: grid; place-items: center; font: 700 24px "JetBrains Mono", monospace; color: #111318; }
+      #promptline { margin-top: 22px; font: 700 32px "JetBrains Mono", monospace; color: var(--mut); opacity: 0; }
+      /* sc3 tiers */
+      #s3head { left: 96px; top: 108px; opacity: 0; }
+      #tiergrid { position: absolute; left: 96px; top: 268px; width: 1728px; height: 500px; transform-origin: 0 50%; }
+      .tcard { position: absolute; top: 0; width: 408px; height: 500px; padding: 34px 32px; opacity: 0; }
+      .tcard .tn { font: 900 112px "Inter Tight", sans-serif; letter-spacing: -.03em; opacity: 0; }
+      .tcard .tpill { position: absolute; left: 32px; bottom: 34px; opacity: 0; }
+      .tcard .tline { position: absolute; left: 32px; top: 180px; width: 90px; height: 4px; background: var(--bd); }
+      #cloudtab { left: 1520px; top: 300px; width: 330px; height: 430px; padding: 34px 28px; opacity: 0; background: rgba(45,107,255,.07); border: 2px solid var(--cob); border-radius: 20px; }
+      /* sc4 light */
+      #s4head { left: 140px; top: 120px; }
+      #s4head .eyebrow { color: var(--pink2); }
+      #s4head h1 { margin: 14px 0 0; font: 900 118px "Inter Tight", sans-serif; letter-spacing: -.03em; color: var(--pink); text-transform: uppercase; }
+      #ram8 { left: 200px; top: 520px; width: 1400px; height: 150px; border: 3px solid var(--pink); border-radius: 16px; background: #fff; opacity: 0; }
+      #ram8lab { left: 200px; top: 452px; font: 700 28px "JetBrains Mono", monospace; color: var(--pink); opacity: 0; }
+      .blk { position: absolute; top: 10px; bottom: 10px; border-radius: 10px; display: grid; place-items: center; text-align: center; font: 700 26px "JetBrains Mono", monospace; opacity: 0; }
+      #blkModel { left: 12px; width: 868px; background: #111318; color: #F4F6F9; }
+      #blkKV { left: 862px; width: 300px; background: var(--amb); color: #111318; }
+      #blkOS { left: 1166px; width: 340px; background: #525B6B; color: #fff; }
+      #oomzone { left: 1660px; top: 520px; width: 180px; height: 150px; border-radius: 6px 16px 16px 6px; opacity: 0; }
+      #oomzone .ol { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px "JetBrains Mono", monospace; color: #fff; background: rgba(239,68,68,.35); }
+      #fitTag { left: 900px; top: 400px; opacity: 0; }
+      #fitTag.tag-slate { background: #EDF0F5; color: var(--pink2); border-color: #D5DCE6; }
+      #s4cap { left: 200px; top: 740px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--pink2); opacity: 0; }
+      /* sc5 buckets */
+      #s5top { left: 140px; top: 88px; opacity: 0; }
+      #s5top .eyebrow { color: var(--pink2); }
+      .bucket { position: absolute; top: 250px; height: 600px; background: #fff; border: 1px solid var(--bdl); border-radius: 22px; padding: 34px 32px; color: var(--pink); opacity: 0; }
+      .bucket .bh { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--pink2); }
+      .bucket .bt { margin-top: 10px; font: 800 44px "Inter Tight", sans-serif; letter-spacing: -.02em; }
+      #b1 { left: 140px; width: 620px; }
+      #b2 { left: 800px; width: 420px; }
+      #b3 { left: 1260px; width: 420px; }
+      #b1 .nl { position: absolute; left: 32px; top: 170px; width: 556px; height: 150px; }
+      #q4chip { left: 32px; top: 360px; opacity: 0; }
+      #q4chip.tag-amber { background: var(--amb); color: #111318; }
+      .q4chipL { background: var(--amb) !important; color: #111318 !important; border: 0; }
+      #q4vis { position: absolute; left: 32px; top: 430px; width: 556px; height: 120px; opacity: 0; }
+      #fp16 { position: absolute; left: 0; top: 22px; width: 230px; height: 76px; border-radius: 10px; background: #C9D0DB; display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: var(--pink); }
+      #q4blk { position: absolute; left: 380px; top: 22px; width: 130px; height: 76px; border-radius: 10px; background: #111318; display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: var(--amb); }
+      #q4arrow { position: absolute; left: 250px; top: 30px; width: 110px; height: 60px; }
+      #mostint { left: 32px; top: 556px; font: 700 22px "JetBrains Mono", monospace; letter-spacing: .08em; color: var(--pink2); opacity: 0; }
+      #trapflag { left: 500px; top: 210px; padding: 12px 22px; background: var(--amb); color: #111318; font: 800 26px "Inter Tight", sans-serif; letter-spacing: .04em; transform: rotate(-8deg); opacity: 0; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.14); }
+      #eq { left: 1004px; top: 300px; width: 960px; opacity: 0; }
+      #eq .big { font: 900 96px "Inter Tight", sans-serif; letter-spacing: -.03em; color: var(--pink); }
+      #eq .slash { position: relative; display: inline-block; }
+      #eqsl { position: absolute; left: -8px; top: 52%; width: 118%; height: 12px; background: var(--cor); transform: rotate(-14deg) scaleX(0); transform-origin: 0 50%; }
+      #eqsub { margin-top: 16px; font: 700 46px "JetBrains Mono", monospace; color: var(--cor); }
+      #bitswrap { left: 1004px; top: 300px; width: 820px; height: 420px; opacity: 0; }
+      #bitsbars { position: absolute; left: 0; bottom: 70px; width: 790px; height: 300px; display: flex; align-items: flex-end; gap: 22px; }
+      .bitbar { width: 78px; height: 300px; position: relative; }
+      .bitbar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-radius: 8px 8px 0 0; background: #C3CBD8; }
+      .bitbar em { position: absolute; bottom: -48px; left: 0; right: 0; text-align: center; font: 700 22px "JetBrains Mono", monospace; font-style: normal; color: var(--pink2); }
+      #avgline { position: absolute; left: 0; top: 118px; width: 790px; border-top: 3px dashed var(--cor); opacity: 0; }
+      #avglab { position: absolute; left: 0; top: 64px; font: 700 32px "JetBrains Mono", monospace; color: var(--pink); opacity: 0; }
+      #thumb { left: 1230px; top: 782px; width: 570px; padding: 24px 28px; background: #111318; border-radius: 16px; opacity: 0; }
+      #thumb .k { font: 700 20px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mut); }
+      #thumb .v { margin-top: 8px; font: 700 40px "JetBrains Mono", monospace; color: var(--amb); }
+      #kvfill { position: absolute; left: 32px; bottom: 44px; width: 356px; border-radius: 10px; background: var(--amb); height: 0; }
+      #kvlab { position: absolute; left: 32px; bottom: 60px; width: 356px; text-align: center; font: 700 24px "JetBrains Mono", monospace; color: #111318; opacity: 0; }
+      #kvghost { position: absolute; left: 32px; right: 32px; top: 250px; border-top: 3px dotted var(--pink2); opacity: 0; }
+      #kvghostlab { position: absolute; right: 32px; top: 212px; font: 700 19px "JetBrains Mono", monospace; letter-spacing: .06em; color: var(--pink2); opacity: 0; }
+      #pdfchip { position: absolute; left: 56px; top: 196px; padding: 10px 16px; background: #111318; color: #fff; border-radius: 10px; font: 700 22px "JetBrains Mono", monospace; opacity: 0; }
+      #kvtok { position: absolute; left: 32px; top: 300px; width: 356px; text-align: center; font: 700 28px "JetBrains Mono", monospace; color: var(--pink); opacity: 0; }
+      #kvrim { position: absolute; inset: 0; border-radius: 22px; border: 4px solid var(--cor); opacity: 0; pointer-events: none; }
+      .oschip { padding: 18px 24px; border-radius: 12px; background: #F1F3F7; border: 1px solid var(--bdl); font: 700 28px "Plus Jakarta Sans", sans-serif; color: var(--pink); margin-bottom: 16px; opacity: 0; }
+      #budget { left: 140px; top: 430px; width: 1640px; opacity: 0; }
+      #budget .bt { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--pink2); margin-bottom: 18px; }
+      #bbar { position: relative; width: 1640px; height: 150px; border-radius: 16px; overflow: hidden; border: 3px solid var(--pink); background: #fff; display: flex; }
+      .bseg { position: relative; height: 100%; display: grid; place-items: center; text-align: center; font: 700 27px "JetBrains Mono", monospace; white-space: nowrap; transform-origin: 0 50%; }
+      #bseg1 { width: 1010px; background: var(--cob); color: #fff; }
+      #bseg2 { width: 250px; background: var(--amb); color: #111318; }
+      #bseg3 { width: 380px; background: #D5DBE5; color: var(--pink); }
+      #not95 { position: absolute; left: 1496px; top: 178px; opacity: 0; }
+      #not95 .m { position: absolute; left: 4px; top: 12px; width: 100%; font: 700 30px "JetBrains Mono", monospace; color: var(--cor); white-space: nowrap; }
+      #not95x { position: absolute; left: -4px; top: 32px; width: 190px; height: 6px; background: var(--cor); transform: rotate(-4deg) scaleX(0); transform-origin: 0 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="671" data-fps="30">
+      <div id="darkbg"></div>
+      <div id="dots-dark"></div>
+      <div id="paperbg"></div>
+      <div id="dots-light"></div>
+      <div id="vig"></div>
+      <div id="grain"></div>
+
+      <!-- persistent chrome -->
+      <div id="brandmark">ONEMORETAB · EP 01</div>
+      <div id="tabwrap">
+        <div id="tabbar">
+          <div id="tabknob"><div class="knoblabel on" id="kl0">8 GB</div><div class="knoblabel" id="kl1">16 GB</div><div class="knoblabel" id="kl2">32 GB</div><div class="knoblabel" id="kl3">64 GB+</div></div>
+          <div class="ttab"><span>8 GB</span></div>
+          <div class="ttab"><span>16 GB</span></div>
+          <div class="ttab"><span>32 GB</span></div>
+          <div class="ttab"><span>64 GB+</span></div>
+        </div>
+      </div>
+      <!-- ============ SCENE 1 · HOOK 0:00–0:19 ============ -->
+      <div class="scene" id="s1">
+        <div id="s1grp">
+          <div class="card abs" id="s1card">
+            <div class="k">EVERY WEEK · ANOTHER HEADLINE</div>
+            <div class="t">Run a private, free AI chatbot<br/>right on your laptop.</div>
+          </div>
+          <div class="abs" id="s1receipt">
+            <div class="l">AI SUBSCRIPTIONS</div>
+            <div class="v">$20 / mo</div>
+            <div id="s1strike"></div>
+          </div>
+          <div class="card abs" id="s1tab">
+            <div class="tb">
+              <div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>
+              <svg class="lockicon" viewBox="0 0 26 26" fill="none" stroke="#F6D32D" stroke-width="2.4"><rect x="5" y="11" width="16" height="11" rx="2.5"/><path d="M8.5 11V8.5a4.5 4.5 0 0 1 9 0V11"/></svg>
+              <div id="s1tb-name">local-chat</div>
+              <div id="s1badge" class="tag tag-amber">$0 / mo · PRIVATE</div>
+            </div>
+            <div id="s1chat">
+              <div id="s1msg1">Summarize this note offline.</div>
+              <div id="s1msg2">
+                <div class="tybar" style="width: 88%"></div>
+                <div class="tybar" style="width: 64%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="abs" id="s1ring"></div>
+          <div class="abs" id="s1laptop">
+            <div id="s1lid"></div>
+            <div id="s1deck"></div>
+          </div>
+          <div class="abs" id="s1check">
+            <svg width="58" height="58" viewBox="0 0 58 58" fill="none" stroke="#0B1E12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 30 L24 41 L45 17"/></svg>
+          </div>
+          <div class="abs" id="s1offline">
+            <div class="tag tag-coral">
+              <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="#FF8E8E" stroke-width="2.4" stroke-linecap="round"><path d="M3 8a17 17 0 0 1 22 0M7 12.5a11 11 0 0 1 14 0M11 17a5 5 0 0 1 6 0"/><circle cx="14" cy="20.5" r="1.4" fill="#FF8E8E"/><path d="M3 3 L25 22" stroke="#EF4444" stroke-width="3"/></svg>
+              OFFLINE
+            </div>
+          </div>
+          <div class="abs" id="s1dl">
+            <div class="l"><span id="s1dl-label">Download · ~5 min</span><span>0%</span></div>
+            <div class="track tr"><div class="fill" id="s1dlfill" style="width: 100%; background: #2D6BFF;"></div></div>
+          </div>
+          <div class="abs" id="s1pill1"><div class="tag tag-amber">$0 BILL</div></div>
+          <div class="abs" id="s1pill2"><div class="tag tag-amber">0 BYTES OUT</div></div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 2 · THE CATCH 0:19–0:38 ============ -->
+      <div class="scene" id="s2">
+        <div id="catchbar"><div class="t">THE CATCH</div></div>
+        <div class="abs" id="catchsub">One number on your spec sheet decides everything.</div>
+        <div class="card abs" id="snappy">
+          <div class="lab"><span class="h3 mint">SNAPPY</span><span class="mono muted" style="font-size: 26px">local AI, enough fast memory</span></div>
+          <div class="track panelbar"><div class="fill" id="snfill" style="width: 100%; background: #22C55E; box-shadow: 0 0 24px rgba(34,197,94,.45)"></div></div>
+          <div id="sndots"></div>
+        </div>
+        <div class="card abs" id="paint">
+          <div class="lab"><span class="h3 coral">PAINT DRY</span><span class="mono muted" style="font-size: 26px">spilling to system RAM</span></div>
+          <div class="track panelbar"><div id="paintfill" style="position: absolute; left: 0; top: 0; bottom: 0; width: 0px; background: #EF4444;"></div><div id="paintcur"></div></div>
+          <div class="mono muted" style="margin-top: 56px; font-size: 26px">generation speed →</div>
+        </div>
+        <div class="card abs" id="spec">
+          <div class="st">LAPTOP · SPEC SHEET</div>
+          <div class="specrow" style="margin-top: 18px"><span>CPU</span><span>● ● ● ●</span></div>
+          <div class="specrow"><span>SSD</span><span>● ● ● ●</span></div>
+          <div class="specrow"><span>Screen</span><span>● ● ● ●</span></div>
+          <div class="specrow" id="fmemrow"><span class="amber">FAST MEMORY</span><span id="memnums">8 / 16 / 32 / 64 GB</span></div>
+          <div id="mem100">
+            <div class="st" style="margin-bottom: 10px">100% MEMORY</div>
+            <div class="tr">
+              <div class="memseg slidegrow hatch-ink" id="ms1" style="position: absolute; left: 4px; top: 0; width: 210px; opacity: 0;"></div>
+              <div class="memseg slidegrow" id="ms2" style="position: absolute; left: 220px; top: 0; width: 330px; background: #C9D0DB; opacity: 0;"></div>
+              <div class="memseg slidegrow hatch-ink" id="ms3" style="position: absolute; left: 556px; top: 0; width: 190px; color: #F4F6F9; opacity: 0;"></div>
+            </div>
+          </div>
+          <div id="promptline">&gt; <span id="promptcur">_</span></div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 3 · FOUR TIERS 0:38–0:52 ============ -->
+      <div class="scene" id="s3">
+        <div class="abs" id="s3head">
+          <div class="eyebrow" style="color: var(--mut)">YOUR LAPTOP'S TIER</div>
+          <div class="h1" style="font-size: 84px; margin-top: 14px">Four memory tiers</div>
+        </div>
+        <div id="tiergrid">
+          <div class="card tcard" id="tc1" style="left: 0"><div class="tn">8 GB</div><div class="tline"></div><div class="tpill tag tag-slate">qwen3.5</div></div>
+          <div class="card tcard" id="tc2" style="left: 440px"><div class="tn">16 GB</div><div class="tline"></div><div class="tpill tag tag-slate">gemma4</div></div>
+          <div class="card tcard" id="tc3" style="left: 880px"><div class="tn">32 GB</div><div class="tline"></div><div class="tpill tag tag-slate">deepseek-r1</div></div>
+          <div class="card tcard" id="tc4" style="left: 1320px"><div class="tn">64 GB+</div><div class="tline"></div><div class="tpill tag tag-slate">llama3.3</div></div>
+        </div>
+        <div class="abs" id="cloudtab">
+          <svg width="72" height="52" viewBox="0 0 72 52" fill="none" stroke="#2D6BFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 42h36a12 12 0 0 0 2-23.8A18 18 0 0 0 21 15a13.5 13.5 0 0 0-3 27z"/></svg>
+          <div class="disp" style="margin-top: 26px; font: 800 40px/1.05 'Inter Tight'; letter-spacing: -.02em; color: #8FB0FF">CLOUD<br/>TAB</div>
+          <div class="mono muted" style="margin-top: 16px; font-size: 22px">keep it open when<br/>you need frontier<br/>reasoning</div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 4 · THE 5 GB MISTAKE 0:52–1:10 [LIGHT] ============ -->
+      <div class="scene" id="s4">
+        <div class="abs" id="s4head">
+          <div class="eyebrow">MEMORY MATH · 01</div>
+          <h1>THE 5 GB MISTAKE</h1>
+        </div>
+        <div class="abs" id="ram8lab">8 GB RAM</div>
+        <div class="abs" id="ram8">
+          <div class="blk" id="blkModel">MODEL · 5 GB</div>
+          <div class="blk" id="blkKV">KV CACHE</div>
+          <div class="blk" id="blkOS">OS + APPS</div>
+        </div>
+        <div class="abs" id="oomzone"><div class="ol">OOM</div></div>
+        <div class="abs tag tag-slate" id="fitTag">"5 GB &lt; 8 GB = FITS ✓"</div>
+        <div class="abs tag tag-coral" id="oomTag" style="left: 900px; top: 400px; font-size: 28px; padding: 12px 22px; opacity: 0">OUT OF MEMORY</div>
+        <div class="abs" id="s4cap">The file size is only one of three buckets.</div>
+      </div>
+
+      <!-- ============ SCENE 5 · THREE BUCKETS 1:10–2:42 [LIGHT] ============ -->
+      <div class="scene" id="s5">
+        <div class="abs" id="s5top">
+          <div class="eyebrow">MEMORY MATH · 02</div>
+          <div class="h1" style="font-size: 76px; margin-top: 12px; color: #111318">Memory splits into three buckets</div>
+        </div>
+
+        <div class="bucket" id="b1">
+          <div class="bh">01</div>
+          <div class="bt">MODEL WEIGHTS</div>
+          <svg class="nl" viewBox="0 0 556 150" fill="none">
+            <g stroke="#2D6BFF" stroke-width="2" opacity=".55">
+              <path d="M60 36 L170 36 L280 36 L390 36 L500 36"/>
+              <path d="M60 76 L170 76 L280 76 L390 76 L500 76"/>
+              <path d="M60 116 L170 116 L280 116 L390 116 L500 116"/>
+              <path d="M60 36 L170 76 L280 36 L390 76 L500 36"/>
+              <path d="M60 76 L170 116 L280 76 L390 116 L500 76"/>
+              <path d="M60 116 L170 76 L280 116 L390 76 L500 116"/>
+            </g>
+            <g fill="#111318">
+              <circle cx="60" cy="36" r="8"/><circle cx="170" cy="36" r="8"/><circle cx="280" cy="36" r="8"/><circle cx="390" cy="36" r="8"/><circle cx="500" cy="36" r="8"/>
+              <circle cx="60" cy="76" r="8"/><circle cx="170" cy="76" r="8"/><circle cx="280" cy="76" r="8"/><circle cx="390" cy="76" r="8"/><circle cx="500" cy="76" r="8"/>
+              <circle cx="60" cy="116" r="8"/><circle cx="170" cy="116" r="8"/><circle cx="280" cy="116" r="8"/><circle cx="390" cy="116" r="8"/><circle cx="500" cy="116" r="8"/>
+            </g>
+          </svg>
+          <div class="abs tag q4chipL" id="q4chip">Q4_K_M · 4-bit quantized</div>
+          <div class="abs" id="q4vis">
+            <div id="fp16">FP16</div>
+            <svg id="q4arrow" viewBox="0 0 110 60" fill="none" stroke="#111318" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30 H98 M78 10 L100 30 L78 50"/></svg>
+            <div id="q4blk">Q4</div>
+          </div>
+          <div class="abs" id="mostint">MOST INTELLIGENCE KEPT</div>
+          <div class="abs" id="trapflag">THE TRAP</div>
+        </div>
+
+        <div class="bucket" id="b2">
+          <div class="bh">02</div>
+          <div class="bt" style="color: #111318">KV CACHE</div>
+          <div class="mono" style="margin-top: 8px; font-size: 22px; color: var(--pink2)">short-term scratchpad</div>
+          <div id="kvfill"></div>
+          <div id="kvlab">2K – 8K tokens · Small</div>
+          <div id="kvtok">32K tokens</div>
+          <div id="kvghost"></div>
+          <div id="kvghostlab">WEIGHT FILE SIZE</div>
+          <div id="pdfchip">PDF</div>
+          <div id="kvrim"></div>
+        </div>
+
+        <div class="bucket" id="b3">
+          <div class="bh">03</div>
+          <div class="bt">OS &amp; APPS</div>
+          <div style="position: absolute; left: 32px; top: 170px; width: 356px;">
+            <div class="oschip" id="osc1">Desktop OS</div>
+            <div class="oschip" id="osc2">Browser Tabs</div>
+            <div class="oschip" id="osc3">Runtime Overhead</div>
+          </div>
+          <div class="mono" style="position: absolute; left: 32px; bottom: 34px; font-size: 22px; color: var(--pink2)">needs breathing room too</div>
+        </div>
+
+        <div class="abs" id="eq">
+          <div class="big"><span class="slash">4-bit<div id="eqsl"></div></span></div>
+          <div id="eqsub">≠ 4.0 bits / param</div>
+        </div>
+
+        <div class="abs" id="bitswrap">
+          <div id="bitsbars">
+            <div class="bitbar"><i></i><em>4</em></div>
+            <div class="bitbar"><i></i><em>4</em></div>
+            <div class="bitbar"><i style="background: #F6D32D"></i><em>8</em></div>
+            <div class="bitbar"><i></i><em>4</em></div>
+            <div class="bitbar"><i style="background: #2D6BFF"></i><em>6</em></div>
+            <div class="bitbar"><i></i><em>4</em></div>
+            <div class="bitbar"><i style="background: #F6D32D"></i><em>8</em></div>
+            <div class="bitbar"><i></i><em>4</em></div>
+          </div>
+          <div id="avgline"></div>
+          <div id="avglab">~4.8 – 5.0 bits / param</div>
+        </div>
+
+        <div class="cardL abs" id="thumb">
+          <div class="k">QUICK RULE OF THUMB</div>
+          <div class="v">0.55–0.60 GB per 1B params</div>
+        </div>
+
+        <div class="abs" id="budget">
+          <div class="bt">100% MEMORY BUDGET</div>
+          <div id="bbar">
+            <div class="bseg" id="bseg1">60–70% MODEL WEIGHTS</div>
+            <div class="bseg" id="bseg2">KV CACHE</div>
+            <div class="bseg" id="bseg3">OS / HEADROOM</div>
+          </div>
+          <div id="not95">
+            <div class="tag tag-coral">NOT 95%</div>
+            <div id="not95x"></div>
+          </div>
+        </div>
+      </div>
+      <style>
+        /* sc6 hardware */
+        #s6headL { left: 96px; top: 110px; width: 800px; text-align: center; }
+        #s6headR { left: 1024px; top: 110px; width: 800px; text-align: center; }
+        #s6headL .h3, #s6headR .h3 { font-size: 54px; }
+        #divider { left: 959px; top: 110px; width: 2px; height: 800px; background: #323A4A; transform-origin: 50% 0; opacity: 0; }
+        #left { left: 96px; top: 230px; width: 860px; height: 720px; }
+        #right { left: 1024px; top: 230px; width: 800px; height: 720px; }
+        .hwlab { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mut); text-transform: uppercase; }
+        #leftcap { left: 96px; top: 226px; opacity: 0; }
+        #rightcap { left: 1024px; top: 226px; opacity: 0; }
+        #vramBox { position: absolute; left: 20px; top: 90px; width: 360px; height: 240px; border: 3px solid var(--mint); border-radius: 18px; background: rgba(34,197,94,.07); }
+        #vramBox .hl { position: absolute; left: 22px; top: 16px; font: 700 24px "JetBrains Mono", monospace; color: var(--mint); }
+        #vramNum { position: absolute; right: 22px; top: 54px; font: 700 58px "JetBrains Mono", monospace; color: var(--amb); opacity: 0; }
+        #ramBox { position: absolute; left: 470px; top: 90px; width: 370px; height: 240px; border: 2px solid var(--bd); border-radius: 18px; background: #191E27; }
+        #ramBox .hl { position: absolute; left: 22px; top: 16px; font: 700 24px "JetBrains Mono", monospace; color: var(--mut); }
+        #ramNum { position: absolute; right: 22px; top: 54px; font: 700 58px "JetBrains Mono", monospace; color: #6B7689; opacity: 0; }
+        #pcie { position: absolute; left: 380px; top: 190px; width: 90px; height: 30px; border-radius: 6px; background: #2A3140; border: 1px solid var(--bd); opacity: 0; }
+        #pcielab { position: absolute; left: 372px; top: 232px; width: 110px; text-align: center; font: 700 19px "JetBrains Mono", monospace; color: var(--mut); opacity: 0; }
+        .mblk { position: absolute; width: 300px; height: 34px; border-radius: 8px; background: #2D6BFF; opacity: 0; }
+        #pdot { position: absolute; left: 400px; top: 198px; width: 14px; height: 14px; border-radius: 50%; background: var(--amb); opacity: 0; }
+        #ceiling { position: absolute; left: -20px; top: 64px; width: 840px; border-top: 3px dashed var(--amb); opacity: 0; }
+        #ceillab { position: absolute; right: 0; top: 56px; padding: 2px 8px; background: #14171D; font: 700 24px "JetBrains Mono", monospace; color: var(--amb); opacity: 0; }
+        #spdlab { position: absolute; left: 20px; top: 470px; font: 700 20px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mut); opacity: 0; }
+        #spdcurve { position: absolute; left: 20px; top: 500px; width: 420px; height: 140px; opacity: 0; }
+        #unibox { position: absolute; left: 20px; top: 90px; width: 760px; height: 340px; border: 3px solid var(--cob); border-radius: 20px; background: rgba(45,107,255,.08); transform-origin: 50% 50%; opacity: 0; }
+        #unibox .hl { position: absolute; left: 24px; top: 16px; font: 700 24px "JetBrains Mono", monospace; color: #8FB0FF; }
+        .core { position: absolute; top: 78px; width: 150px; height: 84px; border-radius: 12px; background: #2D6BFF; display: grid; place-items: center; font: 800 30px "Inter Tight", sans-serif; color: #fff; }
+        #memchips { position: absolute; left: 24px; right: 24px; top: 244px; height: 62px; border-radius: 12px; background: rgba(143,176,255,.16); border: 1px dashed #5E86FF; display: grid; place-items: center; font: 700 24px "JetBrains Mono", monospace; color: #C9D8FF; }
+        #zerobadge { position: absolute; left: 20px; top: 456px; opacity: 0; }
+        #capnum { position: absolute; left: 24px; top: 186px; font: 700 44px "JetBrains Mono", monospace; color: var(--amb); opacity: 0; }
+        #reserved { position: absolute; right: 0; top: 0; bottom: 0; width: 170px; border-radius: 0 17px 17px 0; opacity: 0; overflow: hidden; }
+        #reserved .rl { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 12px; font: 700 20px "JetBrains Mono", monospace; color: #F4F6F9; background: rgba(20,23,29,.45); }
+        #notfull { position: absolute; left: 20px; top: 540px; opacity: 0; }
+        #cheat { left: 360px; top: 290px; width: 1200px; height: 440px; padding: 48px 56px; opacity: 0; }
+        .crow { display: flex; align-items: center; gap: 30px; height: 160px; border-bottom: 1px solid #2A3140; opacity: .25; }
+        .crow:last-child { border-bottom: 0; }
+        .crow .who { width: 380px; font: 700 38px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .crow .arrow { font: 700 40px "JetBrains Mono", monospace; color: var(--mut); }
+        .crow .what { font: 800 40px "Inter Tight", sans-serif; letter-spacing: -.02em; color: var(--mut); }
+        .crow.on .who { color: var(--ink); } .crow.on .what { color: var(--amb); } .crow.on .arrow { color: var(--amb); }
+
+        /* tier chapter shared */
+        .tierhead { left: 96px; top: 130px; }
+        .tierhead .th { font: 900 104px "Inter Tight", sans-serif; letter-spacing: -.03em; line-height: .95; }
+        .tierhead .ts { margin-top: 14px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .gauge { position: absolute; left: 96px; top: 400px; width: 1728px; opacity: 0; }
+        .gauge .gl { display: flex; justify-content: space-between; font: 700 26px "JetBrains Mono", monospace; color: var(--mut); margin-bottom: 18px; }
+        .gbar { position: relative; height: 120px; border-radius: 16px; background: #0F1218; border: 2px solid var(--bd); overflow: hidden; }
+        .gzone { position: absolute; top: 0; bottom: 0; background: rgba(34,197,94,.16); border-left: 3px solid var(--mint); border-right: 3px solid var(--mint); display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: #7BEBA6; white-space: nowrap; }
+        .grest { position: absolute; top: 0; bottom: 0; background: #22000000; }
+        .gcap { margin-top: 18px; font: 600 26px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+
+        /* sc7 tier1 */
+        #t1ghostA, #t1ghostB { position: absolute; height: 74px; border-radius: 12px; display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: var(--mut); border: 2px dashed #3A4356; opacity: 0; }
+        #t1ghostA { left: 96px; top: 640px; width: 520px; }
+        #t1ghostB { left: 640px; top: 640px; width: 420px; }
+        #t1small { left: 96px; top: 760px; opacity: 0; }
+        .mcard { position: absolute; top: 370px; width: 540px; height: 380px; padding: 34px 36px; opacity: 0; }
+        .mcard .name { margin-top: 54px; font: 700 44px "JetBrains Mono", monospace; letter-spacing: -.02em; color: var(--ink); }
+        .mcard .size { margin-top: 8px; font: 700 30px "JetBrains Mono", monospace; color: var(--amb); }
+        .mcard .mtrack { position: absolute; left: 36px; right: 36px; bottom: 100px; height: 22px; }
+        .mcard .mnote { position: absolute; left: 36px; bottom: 32px; font: 600 24px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .mcard .mtag { position: absolute; right: 30px; top: 30px; }
+        #mc1 { left: 96px; } #mc2 { left: 690px; } #mc3 { left: 1284px; }
+        #gfbad { left: 96px; top: 300px; width: 820px; opacity: 0; }
+        #gfbad2 { left: 1004px; top: 300px; width: 820px; opacity: 0; }
+        .glw { font: 800 46px "Inter Tight", sans-serif; letter-spacing: -.02em; margin-bottom: 26px; }
+        .gitem { display: flex; align-items: center; gap: 20px; height: 72px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--ink); opacity: 0; }
+        .gdot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+        #gbadcap { left: 96px; top: 766px; z-index: 3; font: 600 32px "Plus Jakarta Sans", sans-serif; color: var(--mut); opacity: 0; }
+        #punch { left: 0; top: 380px; width: 1920px; text-align: center; opacity: 0; }
+        #punch .a { display: inline-block; font: 900 110px "Inter Tight", sans-serif; letter-spacing: -.03em; padding: 6px 30px 14px; background: var(--amb); color: #111318; border-radius: 10px; }
+        #punch .b { margin-top: 34px; font: 800 54px "Inter Tight", sans-serif; letter-spacing: -.02em; color: #4A5466; }
+
+        /* sc8 tier2 */
+        #t2badge { left: 96px; top: 340px; opacity: 0; }
+        #t2cap { left: 96px; top: 510px; }
+        #t2table { left: 96px; top: 330px; width: 1728px; height: 480px; padding: 10px 34px; opacity: 0; }
+        .trow { position: relative; display: flex; align-items: center; height: 88px; border-bottom: 1px solid #262D3A; opacity: .3; }
+        .trow:last-child { border-bottom: 0; }
+        .trow .cn { width: 560px; font: 700 34px "JetBrains Mono", monospace; color: var(--ink); }
+        .trow .cs { width: 320px; font: 700 30px "JetBrains Mono", monospace; color: var(--amb); }
+        .trow .cd { flex: 1; font: 600 29px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .trow .cb { flex: none; }
+        .trow.hi { opacity: 1; }
+        #t2chips { position: absolute; left: 96px; top: 640px; width: 1728px; display: flex; gap: 22px; }
+        .t2chip { flex: 1; height: 130px; border-radius: 16px; background: var(--surf); border: 1px solid var(--bd); display: flex; align-items: center; gap: 18px; padding: 0 26px; font: 700 30px "Plus Jakarta Sans", sans-serif; opacity: 0; }
+        #ctxcard { left: 460px; top: 250px; width: 1000px; height: 540px; padding: 44px 52px; opacity: 0; }
+        #ctxcard .ct { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+        #ctxval { font: 900 74px "Inter Tight", sans-serif; letter-spacing: -.02em; margin-top: 6px; }
+        #ctxtrack { position: relative; margin-top: 40px; height: 30px; border-radius: 15px; background: #0E1117; border: 1px solid var(--bd); }
+        #ctxfill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 14px; background: var(--mint); transform-origin: 0 50%; }
+        #ctxknob { position: absolute; left: 0; top: -12px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; background: #F4F6F9; border: 5px solid #14171D; }
+        #ctxticks { display: flex; justify-content: space-between; margin-top: 20px; font: 600 22px "JetBrains Mono", monospace; color: var(--mut); }
+        #fanwrap { position: absolute; right: 52px; top: 44px; display: flex; align-items: center; gap: 16px; opacity: 0; }
+        #fan { width: 64px; height: 64px; transform-origin: 50% 50%; }
+        #qkvrow { position: absolute; left: 52px; right: 52px; bottom: 44px; height: 104px; border-radius: 16px; background: #171C25; border: 1px solid var(--bd); display: flex; align-items: center; gap: 22px; padding: 0 28px; }
+        #qkvtog { width: 84px; height: 44px; border-radius: 22px; background: #2A3140; position: relative; }
+        #qkvdot { position: absolute; left: 5px; top: 6px; width: 32px; height: 32px; border-radius: 50%; background: #8B97AC; }
+        #qkvtxt { font: 700 32px "Plus Jakarta Sans", sans-serif; }
+      </style>
+
+      <!-- ============ SCENE 6 · VRAM vs UNIFIED MEMORY 2:42–4:02 [DARK] ============ -->
+      <div class="scene" id="s6">
+        <div class="abs" id="s6headL"><div class="h3 coral">DEDICATED VRAM</div></div>
+        <div class="abs" id="s6headR"><div class="h3 cobalt">UNIFIED MEMORY</div></div>
+        <div class="abs" id="divider"></div>
+
+        <div class="abs" id="left">
+          <div class="abs hwlab" id="leftcap" style="position: absolute; left: 0; top: 0">WINDOWS / LINUX · NVIDIA / AMD</div>
+          <div id="vramBox">
+            <div class="hl">GPU VRAM (FAST)</div>
+            <div id="vramNum">8 GB VRAM</div>
+          </div>
+          <div id="ramBox">
+            <div class="hl">SYSTEM RAM</div>
+            <div id="ramNum">16 GB RAM</div>
+          </div>
+          <div id="pcie"></div>
+          <div id="pcielab">PCIe BUS</div>
+          <div id="pdot"></div>
+          <div id="mblk1" class="mblk" style="left: 50px; top: 246px"></div>
+          <div id="mblk2" class="mblk" style="left: 50px; top: 286px"></div>
+          <div id="mblk3" class="mblk" style="left: 50px; top: 138px; background: #EF4444"></div>
+          <div id="mblk4" class="mblk" style="left: 50px; top: 178px; background: #EF4444"></div>
+          <div id="ceillab">HARD FAST CEILING = 8 GB</div>
+          <div id="ceiling"></div>
+          <div id="spdlab">SPEED</div>
+          <svg id="spdcurve" viewBox="0 0 420 140" fill="none">
+            <path id="spdpath" d="M10 40 C110 40 150 42 190 46 C230 52 250 120 300 126 L410 128" stroke="#EF4444" stroke-width="6" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="520"/>
+          </svg>
+        </div>
+
+        <div class="abs" id="right">
+          <div class="abs hwlab" id="rightcap" style="position: absolute; left: 20px; top: -4px">APPLE SILICON</div>
+          <div id="unibox">
+            <div class="hl">APPLE SILICON · UNIFIED MEMORY</div>
+            <div class="core" id="coreCpu" style="left: 24px">CPU</div>
+            <div class="core" id="coreGpu" style="left: 194px">GPU</div>
+            <div id="capnum">32 GB / 64 GB</div>
+            <div id="memchips">SAME MEMORY CHIPS</div>
+            <div id="reserved"><div class="rl">macOS<br/>RESERVED<br/>SLICE</div></div>
+          </div>
+          <div class="abs tag tag-mint" id="zerobadge">ZERO PCIe BOTTLENECK</div>
+          <div class="abs tag tag-coral" id="notfull">NOT 100% AVAILABLE</div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 6B · CHEAT SHEET 3:50–4:03 ============ -->
+      <div class="scene" id="s6b">
+        <div class="card abs" id="cheat">
+          <div class="crow" id="crow1">
+            <div class="who">DEDICATED GPU</div>
+            <div class="arrow">→</div>
+            <div class="what">MATCH TO VRAM</div>
+          </div>
+          <div class="crow" id="crow2">
+            <div class="who">APPLE SILICON</div>
+            <div class="arrow">→</div>
+            <div class="what">MATCH TO TOTAL RAM (minus OS)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 7 · TIER 1 · 8 GB 4:03–5:09 ============ -->
+      <div class="scene" id="s7">
+        <div class="abs tierhead" id="t1head">
+          <div class="th">TIER 1 · <span class="amber">8 GB</span></div>
+          <div class="ts">Entry-level laptop / 8 GB GPU</div>
+        </div>
+
+        <div class="abs" id="t1ghostA"><span>70B — does not fit</span></div>
+        <div class="abs" id="t1ghostB"><span>32B — does not fit</span></div>
+        <div class="abs" id="t1small"><div class="tag tag-mint">SMALL · MODERN</div></div>
+
+        <div class="gauge" id="g1">
+          <div class="gl"><span>8 GB TOTAL MEMORY</span><span class="mint">TARGET ≤ ~4 GB WEIGHTS</span></div>
+          <div class="gbar">
+            <div class="gzone" id="g1zone" style="left: 0; width: 52%">≤ ~4 GB WEIGHTS</div>
+          </div>
+          <div class="gcap">Leave the other half for KV cache and the OS.</div>
+        </div>
+
+        <div class="card mcard" id="mc1">
+          <div class="name">qwen3.5:4b</div>
+          <div class="size">~3.3–4.0 GB</div>
+          <div class="mtag tag tag-cobalt">ALL-ROUNDER</div>
+          <div class="track mtrack"><div class="fill mcbar" style="width: 88%; background: #2D6BFF"></div></div>
+          <div class="mnote">Ollama library</div>
+        </div>
+        <div class="card mcard" id="mc2">
+          <div class="name">llama3.2:3b</div>
+          <div class="size">~2.0 GB</div>
+          <div class="mtag tag tag-mint">FAST / LIGHT</div>
+          <div class="track mtrack"><div class="fill mcbar" style="width: 46%; background: #22C55E"></div></div>
+          <div class="mnote">Ollama library</div>
+        </div>
+        <div class="card mcard" id="mc3">
+          <div class="name" style="font-size: 38px">deepseek-r1:1.5b</div>
+          <div class="size">~1.1 GB</div>
+          <div class="mtag tag tag-amber">TINY REASONER</div>
+          <div class="track mtrack"><div class="fill mcbar" style="width: 26%; background: #F6D32D"></div></div>
+          <div class="mnote amber">Narrow tasks · light reasoning</div>
+        </div>
+
+        <div class="abs" id="gfbad">
+          <div class="glw mint">GOOD FOR</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Offline drafting</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Rewriting emails</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Short note summaries</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Basic translation</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Simple lookups</div>
+        </div>
+        <div class="abs" id="gfbad2">
+          <div class="glw coral">BAD AT</div>
+          <div class="gitem"><span class="gdot" style="background: #EF4444"></span>Multi-file coding</div>
+          <div class="gitem"><span class="gdot" style="background: #EF4444"></span>Deep factual recall</div>
+          <div class="gitem"><span class="gdot" style="background: #EF4444"></span>Huge document dumps</div>
+        </div>
+        <div class="abs" id="gbadcap">Smaller knowledge · shorter thread</div>
+
+        <div class="abs" id="punch">
+          <div class="a">FAST POCKET NOTEBOOK</div>
+          <div class="b">≠ Senior Engineer</div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 8 · TIER 2 · 16 GB 5:10–6:20 ============ -->
+      <div class="scene" id="s8">
+        <div class="abs tierhead" id="t2head">
+          <div class="th">TIER 2 · <span class="amber">16 GB</span></div>
+          <div class="ts">The most common developer laptop tier</div>
+        </div>
+        <div class="abs" id="t2badge"><div class="tag tag-cobalt">MOST COMMON DEV LAPTOP · FIRST DAILY DRIVER</div></div>
+
+        <div class="gauge" id="g2" style="top: 470px">
+          <div class="gl"><span>16 GB TOTAL MEMORY</span><span class="mint">TARGET ~6 – 9 GB WEIGHTS</span></div>
+          <div class="gbar">
+            <div class="gzone" style="left: 37.5%; width: 23%">~6 - 9 GB WEIGHTS</div>
+          </div>
+          <div class="gcap"><span class="amber">Keep context reasonable.</span></div>
+        </div>
+
+        <div class="card abs" id="t2table">
+          <div class="trow" id="tr1">
+            <div class="cn">qwen3.5:9b</div><div class="cs">~6.6–7.6 GB</div><div class="cd">Strong everyday quality</div>
+            <div class="cb"><div class="tag tag-slate" style="font-size: 20px">ALL-ROUND</div></div>
+          </div>
+          <div class="trow" id="tr2">
+            <div class="cn">gemma4:12b</div><div class="cs">~7.1–8.0 GB</div><div class="cd">General + Multimodal</div>
+            <div class="cb"><div class="tag tag-cobalt" style="font-size: 20px">MULTIMODAL</div></div>
+          </div>
+          <div class="trow" id="tr3">
+            <div class="cn">deepseek-r1:8b</div><div class="cs">~5 GB</div><div class="cd">Compact step-by-step reasoning</div>
+            <div class="cb"><div class="tag tag-slate" style="font-size: 20px">REASONING</div></div>
+          </div>
+          <div class="trow" id="tr4">
+            <div class="cn">deepseek-r1:14b</div><div class="cs">~9.0 GB</div><div class="cd">Close extra apps · modest context</div>
+            <div class="cb"><div class="tag tag-amber" style="font-size: 20px">TIGHT FIT</div></div>
+          </div>
+        </div>
+
+        <div id="t2chips">
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">01</span>Daily Chat</div>
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">02</span>Cleaner Writing</div>
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">03</span>Coding Q&amp;A</div>
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">04</span>Medium Docs</div>
+        </div>
+
+        <div class="card abs" id="ctxcard">
+          <div class="ct">CONTEXT WINDOW</div>
+          <div id="ctxval">8K</div>
+          <div id="fanwrap">
+            <svg id="fan" viewBox="0 0 64 64" fill="none" stroke="#9AA4B5" stroke-width="3.6" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><path d="M32 32 C26 22 28 10 34 10 C40 10 40 22 32 32 M32 32 C42 28 54 32 52 38 C50 44 38 40 32 32 M32 32 C28 42 16 48 12 42 C8 36 22 32 32 32"/></svg>
+            <div class="mono" id="fanlab" style="font-size: 22px; color: #9AA4B5">fan: ok</div>
+          </div>
+          <div id="ctxtrack"></div>
+          <div id="ctxtrackwrap" style="position: relative; margin-top: -30px; height: 30px; pointer-events: none">
+            <div id="ctxknob"></div>
+          </div>
+          <div id="ctxticks"><span>4K</span><span>8K</span><span>16K</span><span>32K</span><span>64K</span><span>128K</span></div>
+          <div id="qkvrow">
+            <div id="qkvtog"><div id="qkvdot"></div></div>
+            <div id="qkvtxt">Quantized KV Cache</div>
+            <div class="mono muted" id="qkvstate" style="margin-left: auto; font-size: 26px">OFF</div>
+          </div>
+        </div>
+      </div>
+      <style>
+        /* sc9 tier3 */
+        #t3badge { left: 96px; top: 336px; opacity: 0; }
+        #t3pills { position: absolute; left: 96px; top: 500px; width: 1728px; display: flex; gap: 32px; }
+        .mode { flex: 1; height: 220px; border-radius: 20px; padding: 38px 42px; opacity: 0; }
+        .mode .mm { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+        .mode .mt { margin-top: 14px; font: 800 58px "Inter Tight", sans-serif; letter-spacing: -.025em; }
+        .mode.on { border: 3px solid var(--cob); background: rgba(45,107,255,.1); }
+        .mode.on .mm { color: #8FB0FF; }
+        .mode.on .mt { color: #fff; }
+        #moegrid { position: absolute; left: 140px; top: 400px; width: 540px; height: 540px; opacity: 0; }
+        .exp { position: absolute; width: 120px; height: 120px; border-radius: 18px; background: #232A36; border: 1px solid #323A4A; }
+        #moeright { position: absolute; left: 760px; top: 430px; width: 1020px; opacity: 0; }
+        #moeright .a { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+        #moeright .b { margin-top: 14px; font: 800 62px "Inter Tight", sans-serif; letter-spacing: -.025em; }
+        #moeright .c { margin-top: 20px; font: 600 30px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        #moestamp { position: absolute; left: 760px; top: 700px; opacity: 0; }
+        #t3matrix { left: 96px; top: 300px; width: 1728px; padding: 12px 36px; opacity: 0; }
+        .m3row { position: relative; display: flex; align-items: center; height: 106px; border-bottom: 1px solid #262D3A; opacity: .28; }
+        .m3row:last-child { border-bottom: 0; }
+        .m3row .n { width: 500px; font: 700 36px "JetBrains Mono", monospace; color: var(--ink); }
+        .m3row .n small { font-size: 26px; color: var(--mut); font-weight: 500; }
+        .m3row .s { width: 250px; font: 700 31px "JetBrains Mono", monospace; color: var(--amb); }
+        .m3row .y { width: 370px; }
+        .m3row .d { flex: 1; font: 600 30px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        #t3work { position: absolute; left: 96px; top: 330px; width: 1728px; height: 250px; }
+        .wcard { position: absolute; top: 0; width: 520px; height: 250px; padding: 36px 40px; opacity: 0; }
+        .wcard .wn { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+        .wcard .wt { margin-top: 16px; font: 800 50px "Inter Tight", sans-serif; letter-spacing: -.025em; }
+        #wire { position: absolute; left: 96px; top: 455px; width: 1728px; height: 60px; opacity: 1; }
+        #wirepath { stroke-dasharray: 1740; stroke-dashoffset: 1740; }
+        #realchip { left: 760px; top: 620px; opacity: 0; }
+        #t3warn { left: 96px; top: 750px; width: 1728px; opacity: 0; }
+        #w3bar { position: relative; height: 96px; border-radius: 14px; background: #0F1218; border: 2px solid var(--bd); overflow: hidden; display: flex; }
+        #w3model { width: 1080px; height: 100%; background: #2D6BFF; display: grid; place-items: center; font: 700 30px "JetBrains Mono", monospace; color: #fff; }
+        #w3head { flex: 1; height: 100%; background: rgba(34,197,94,.18); display: grid; place-items: center; font: 700 24px "JetBrains Mono", monospace; color: #7BEBA6; }
+        #w3tabs { position: absolute; left: 96px; top: 640px; display: flex; gap: 14px; }
+        .btab { padding: 12px 20px; border-radius: 10px; background: #202632; border: 1px solid var(--bd); font: 600 24px "JetBrains Mono", monospace; color: var(--mut); }
+        #w3note { margin-top: 16px; font: 600 28px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+
+        /* sc10 tier4 */
+        #t4sub { left: 96px; top: 320px; font: 600 32px "Plus Jakarta Sans", sans-serif; color: var(--mut); opacity: 0; }
+        #stamp70 { position: absolute; right: 24px; top: 18px; }
+        #m7a, #m7b { position: absolute; top: 630px; width: 848px; height: 170px; padding: 28px 34px; opacity: 0; }
+        #m7a { left: 96px; } #m7b { left: 976px; }
+        #m7a .nm, #m7b .nm { font: 700 40px "JetBrains Mono", monospace; color: var(--ink); }
+        #m7a .sz, #m7b .sz { margin-top: 6px; font: 700 28px "JetBrains Mono", monospace; color: var(--amb); }
+        .mass { position: absolute; left: 34px; right: 34px; bottom: 28px; height: 26px; border-radius: 13px; background: #0F1218; border: 1px solid var(--bd); overflow: hidden; }
+        .mass i { position: absolute; left: 0; top: 0; bottom: 0; width: 67%; background: #2D6BFF; border-radius: 12px; transform-origin: 0 50%; }
+        #m7c { left: 96px; top: 815px; width: 1728px; height: 145px; padding: 28px 34px; opacity: 0; }
+        #m7c .nm { font: 700 36px "JetBrains Mono", monospace; color: var(--ink); }
+        #m7c .sz { margin-top: 4px; font: 700 26px "JetBrains Mono", monospace; color: var(--amb); }
+        #m7cbar { position: absolute; left: 720px; right: 34px; top: 46px; height: 58px; border-radius: 12px; overflow: hidden; display: flex; }
+        #m7cm { width: 34.4%; height: 100%; background: #2D6BFF; }
+        #m7ch { flex: 1; height: 100%; background: rgba(34,197,94,.2); border: 1px solid rgba(34,197,94,.5); display: grid; place-items: center; font: 700 24px "JetBrains Mono", monospace; color: #7BEBA6; }
+        #q64 { left: 0; top: 430px; width: 1920px; text-align: center; opacity: 0; }
+        #q64 .qt { font: 900 94px "Inter Tight", sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
+        #q64 .qu { width: 0; height: 10px; margin: 26px auto 0; background: var(--amb); border-radius: 5px; }
+        #conL { left: 96px; top: 380px; width: 760px; height: 430px; padding: 38px 40px; opacity: 0; }
+        #conR { left: 1064px; top: 380px; width: 760px; height: 430px; padding: 38px 40px; opacity: 0; border-color: var(--cob); background: rgba(45,107,255,.08); }
+        .conh { font: 700 26px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+        .cont { margin-top: 12px; font: 800 62px "Inter Tight", sans-serif; letter-spacing: -.025em; }
+        .conitem { display: flex; align-items: center; gap: 18px; height: 76px; font: 600 33px "Plus Jakarta Sans", sans-serif; color: var(--ink); opacity: 0; }
+        #conL .cont { color: #F4F6F9; }
+        #conR .cont { color: #fff; }
+        #vtiles { position: absolute; left: 96px; top: 370px; width: 760px; height: 430px; }
+        .vtile { position: absolute; width: 366px; height: 180px; border-radius: 18px; background: var(--amb); color: #111318; display: grid; place-items: center; text-align: center; font: 900 40px "Inter Tight", sans-serif; letter-spacing: -.02em; padding: 0 20px; opacity: 0; }
+        #vtcap { left: 96px; top: 850px; font: 600 28px "Plus Jakarta Sans", sans-serif; color: var(--mut); opacity: 0; }
+
+        /* sc11 tools */
+        #s9head { left: 96px; top: 100px; opacity: 0; }
+        #lm { left: 96px; top: 300px; width: 840px; height: 600px; padding: 30px 32px; opacity: 0; }
+        #ol { left: 984px; top: 300px; width: 840px; height: 600px; padding: 30px 32px; opacity: 0; }
+        .toollab { display: flex; align-items: center; justify-content: space-between; font: 700 24px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mut); }
+        .win { position: absolute; left: 32px; right: 32px; top: 84px; height: 440px; border-radius: 14px; background: #0E1117; border: 1px solid var(--bd); overflow: hidden; }
+        .wbar { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 16px; border-bottom: 1px solid #232A36; background: #171C25; }
+        .wdot { width: 11px; height: 11px; border-radius: 50%; background: #3C4658; }
+        #lmside { position: absolute; left: 0; top: 44px; bottom: 0; width: 170px; border-right: 1px solid #232A36; padding: 18px 16px; }
+        .sline { height: 12px; border-radius: 6px; background: #232A36; margin-bottom: 12px; }
+        #lmmain { position: absolute; left: 170px; top: 44px; right: 0; bottom: 0; padding: 20px 22px; }
+        #lmsearch { height: 54px; border-radius: 12px; background: #171C25; border: 1px solid var(--bd); display: flex; align-items: center; gap: 12px; padding: 0 16px; font: 600 24px "JetBrains Mono", monospace; color: var(--ink); }
+        #lmsearchtxt { color: #F4F6F9; }
+        #lmrow { position: relative; margin-top: 16px; height: 78px; border-radius: 12px; background: #171C25; border: 1px solid var(--bd); display: flex; align-items: center; padding: 0 18px; gap: 14px; }
+        #lmrow .mn { font: 700 27px "JetBrains Mono", monospace; }
+        #lmsize { margin-left: auto; }
+        #lmsliderrow { margin-top: 16px; height: 78px; border-radius: 12px; background: #171C25; border: 1px solid var(--bd); padding: 12px 18px; }
+        #lmsliderrow .sl { font: 600 21px "JetBrains Mono", monospace; color: var(--mut); display: flex; justify-content: space-between; }
+        #lmsltrack { position: relative; margin-top: 14px; height: 12px; border-radius: 6px; background: #232A36; }
+        #lmslfill { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; border-radius: 6px; background: #2D6BFF; }
+        #lmslknob { position: absolute; left: 40%; top: -8px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #F4F6F9; }
+        #lminput { position: absolute; left: 22px; right: 22px; bottom: 20px; height: 64px; border-radius: 14px; background: #171C25; border: 1px solid var(--bd); display: flex; align-items: center; padding: 0 16px; gap: 12px; }
+        #lmplaceholder { font: 500 23px "Plus Jakarta Sans", sans-serif; color: #6B7689; }
+        #lmpdf { opacity: 0; }
+        #lmport { position: absolute; left: 32px; right: 32px; bottom: 16px; opacity: 0; }
+        #lmlic { position: absolute; left: 32px; right: 32px; bottom: -56px; font: 600 24px "Plus Jakarta Sans", sans-serif; color: var(--mut); opacity: 0; }
+        #olbadges { position: absolute; left: 32px; top: 84px; display: flex; gap: 14px; opacity: 0; }
+        #olterm { position: absolute; left: 32px; right: 32px; top: 160px; height: 200px; border-radius: 14px; background: #0D1015; border: 1px solid var(--bd); padding: 26px 28px; }
+        #olcmd { font: 700 36px "JetBrains Mono", monospace; color: #F4F6F9; }
+        #olcmd .p { color: var(--amb); }
+        #olout { margin-top: 18px; font: 500 24px "JetBrains Mono", monospace; color: var(--mut); opacity: 0; }
+        #olapi { position: absolute; left: 32px; top: 392px; opacity: 0; }
+        #olpills { position: absolute; left: 32px; right: 32px; top: 486px; display: flex; gap: 16px; opacity: 0; }
+        #term { left: 420px; top: 210px; width: 1080px; height: 620px; background: #0D1015; border: 1px solid #323A4A; border-radius: 18px; overflow: hidden; opacity: 0; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+        #termbar { height: 54px; background: #171C25; border-bottom: 1px solid var(--bd); display: flex; align-items: center; gap: 12px; padding: 0 22px; border-top: 3px solid var(--amb); }
+        #termbar .tl { margin-left: 12px; font: 600 22px "JetBrains Mono", monospace; color: var(--mut); }
+        #termbody { padding: 34px 38px; }
+        #pscmd { font: 700 40px "JetBrains Mono", monospace; color: #F4F6F9; }
+        #pscmd .p { color: var(--amb); }
+        #pstbl { margin-top: 40px; opacity: 0; }
+        .psrow { display: flex; gap: 22px; padding: 14px 0; border-bottom: 1px solid #1E2530; font: 600 25px "JetBrains Mono", monospace; color: var(--mut); }
+        .psrow .c1 { width: 250px; } .psrow .c2 { width: 96px; } .psrow .c3 { width: 130px; } .psrow .c4 { width: 250px; } .psrow .c5 { width: 100px; } .psrow .c6 { flex: 1; }
+        #pshead { font: 700 21px "JetBrains Mono", monospace; letter-spacing: .08em; color: #5D6879; }
+        #rowA { opacity: 0; } #rowB { opacity: 0; }
+        #rowA .c4 { color: var(--mint); font-weight: 700; } #rowB .c4 { color: var(--cor); font-weight: 700; }
+        #psok { margin-top: 20px; opacity: 0; }
+        #pschips { display: flex; gap: 16px; margin-top: 26px; opacity: 0; }
+
+        /* sc12 decision */
+        #s10head { left: 140px; top: 104px; }
+        #s10head .eyebrow { color: var(--pink2); }
+        #s10head h1 { margin: 12px 0 0; font: 900 112px "Inter Tight", sans-serif; letter-spacing: -.03em; color: var(--pink); text-transform: uppercase; }
+        #dlocal { left: 140px; top: 340px; width: 800px; height: 520px; padding: 36px 40px; opacity: 0; border-top: 6px solid var(--mint); }
+        #dcloud { left: 980px; top: 340px; width: 800px; height: 520px; padding: 36px 40px; opacity: 0; border-top: 6px solid var(--cob); }
+        .dhead { font: 800 44px "Inter Tight", sans-serif; letter-spacing: -.02em; }
+        .ditem { display: flex; align-items: center; gap: 20px; height: 86px; font: 700 34px "Plus Jakarta Sans", sans-serif; color: var(--pink); opacity: 0; }
+        .dnum { width: 40px; font: 700 24px "JetBrains Mono", monospace; color: var(--pink2); }
+        #step1 { left: 140px; top: 230px; width: 900px; height: 230px; padding: 36px 40px; opacity: 0; }
+        #step2 { left: 140px; top: 490px; width: 900px; height: 270px; padding: 36px 40px; opacity: 0; border-bottom: 3px solid var(--amb); }
+        .stnum { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--amb); }
+        .sttxt { margin-top: 14px; font: 800 46px "Inter Tight", sans-serif; letter-spacing: -.02em; line-height: 1.02; }
+        .stsub { margin-top: 12px; font: 600 27px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        #nextcard { left: 1100px; top: 230px; width: 680px; height: 530px; padding: 40px 44px; opacity: 0; border-top: 4px solid var(--amb); }
+        #nextcard .nl { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--mut); }
+        #nextcard .nb { margin-top: 22px; font: 900 84px "Inter Tight", sans-serif; letter-spacing: -.03em; }
+        #nextcard .nb span { color: var(--amb); }
+        #nextcard .nh { margin-top: 20px; font: 600 30px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        #comments { left: 300px; top: 330px; width: 1320px; padding: 46px 50px; opacity: 0; text-align: center; }
+        #comments .ct { font: 900 64px "Inter Tight", sans-serif; letter-spacing: -.025em; text-transform: uppercase; }
+        #comments .chips { display: flex; justify-content: center; gap: 18px; margin-top: 34px; }
+        #comments .cs { margin-top: 30px; font: 600 30px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        #endcard { left: 0; top: 330px; width: 1920px; text-align: center; opacity: 0; }
+        #endcard .wm { font: 900 156px "Inter Tight", sans-serif; letter-spacing: -.035em; }
+        #endcard .wm span { color: var(--amb); }
+        #endcard .ul { width: 0; height: 10px; margin: 16px auto 0; background: var(--amb); border-radius: 5px; }
+        #endcard .tag { margin-top: 34px; font: 700 34px "JetBrains Mono", monospace; letter-spacing: .14em; color: var(--mut); }
+        #endcard .hd { margin-top: 18px; font: 600 28px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .caretblk { display: inline-block; width: 18px; height: 38px; background: var(--amb); vertical-align: middle; margin-left: 8px; }
+      </style>
+
+      <!-- ============ SCENE 9 · TIER 3 · 32 GB 6:21–7:58 ============ -->
+      <div class="scene" id="s9">
+        <div class="abs tierhead" id="t3head">
+          <div class="th">TIER 3 · <span class="amber">32 GB</span></div>
+          <div class="ts">Where local AI becomes a real daily driver</div>
+        </div>
+        <div class="abs" id="t3badge"><div class="tag tag-amber" style="font-size: 28px; padding: 12px 22px">THE SWEET SPOT</div></div>
+
+        <div class="gauge" id="g3" style="top: 470px">
+          <div class="gl"><span>32 GB TOTAL MEMORY</span><span class="mint">TARGET ~14 – 20 GB WEIGHTS</span></div>
+          <div class="gbar">
+            <div class="gzone" style="left: 43.75%; width: 23%">~14 - 20 GB WEIGHTS</div>
+          </div>
+          <div class="gcap">Plenty of room for big weights, KV cache and the OS.</div>
+        </div>
+
+        <div id="t3pills">
+          <div class="mode" id="moded"><div class="mm">DENSE MODELS</div><div class="mt muted">Every parameter active</div></div>
+          <div class="mode on" id="modee"><div class="mm">GAME CHANGER FOR LAPTOPS</div><div class="mt">MIXTURE OF EXPERTS (MoE)</div></div>
+        </div>
+
+        <div id="moegrid"></div>
+        <div id="moeright">
+          <div class="a">TOTAL FILE STILL LIVES IN RAM · 16 EXPERTS</div>
+          <div class="b">Active slice per token</div>
+          <div class="c">Only 2 experts fire per word written. The rest stay parked.</div>
+        </div>
+        <div class="abs" id="moestamp"><div class="tag tag-amber" style="font-size: 28px; padding: 12px 22px">BIG KNOWLEDGE · FAST ACTIVE COMPUTE</div></div>
+
+        <div class="card abs" id="t3matrix">
+          <div class="m3row" id="m3r1">
+            <div class="n">qwen3.5:27b</div><div class="s">~17–20 GB</div>
+            <div class="y"><div class="tag tag-slate" style="font-size: 20px">DENSE</div></div>
+            <div class="d">General writing &amp; reasoning</div>
+          </div>
+          <div class="m3row" id="m3r2">
+            <div class="n">qwen3-coder:30b</div><div class="s">~19 GB</div>
+            <div class="y"><div class="tag tag-cobalt" style="font-size: 20px">MoE · 3.3B active</div></div>
+            <div class="d">Coding</div>
+          </div>
+          <div class="m3row" id="m3r3">
+            <div class="n">gemma4:26b</div><div class="s">~16–18 GB</div>
+            <div class="y"><div class="tag tag-cobalt" style="font-size: 20px">MoE · 4B active</div></div>
+            <div class="d">Balanced multimodal</div>
+          </div>
+          <div class="m3row" id="m3r4">
+            <div class="n">devstral-small-2 <small>(24B)</small></div><div class="s">~13–15 GB</div>
+            <div class="y"><div class="tag tag-slate" style="font-size: 20px">AGENT / TOOL CALLING</div></div>
+            <div class="d">Mistral · coding agents</div>
+          </div>
+          <div class="m3row" id="m3r5">
+            <div class="n">deepseek-r1:32b</div><div class="s">~20 GB</div>
+            <div class="y"><div class="tag tag-slate" style="font-size: 20px">DENSE REASONING</div></div>
+            <div class="d">Heavy logic</div>
+          </div>
+        </div>
+
+        <div id="t3work">
+          <div class="card wcard" id="wc1" style="left: 0"><div class="wn">01</div><div class="wt">CODE EDITORS</div></div>
+          <div class="card wcard" id="wc2" style="left: 604px"><div class="wn">02</div><div class="wt">MULTI-STEP TASKS</div></div>
+          <div class="card wcard" id="wc3" style="left: 1208px"><div class="wn">03</div><div class="wt">PRIVATE ASSISTANTS</div></div>
+          <svg class="abs" id="wire" viewBox="0 0 1728 60" fill="none"><path id="wirepath" d="M20 30 H1708" stroke="#F6D32D" stroke-width="4" stroke-linecap="round" stroke-dasharray="1740" stroke-dashoffset="1740"/></svg>
+        </div>
+        <div class="abs" id="realchip"><div class="tag tag-mint" style="font-size: 28px; padding: 12px 22px">REAL DAILY WEIGHT</div></div>
+
+        <div class="abs" id="w3tabs">
+          <div class="btab tcl`" id="bt1">tab · docs</div>
+          <div class="btab" id="bt2">tab · mail</div>
+          <div class="btab" id="bt3">tab · news</div>
+        </div>
+        <div class="abs" id="t3warn">
+          <div class="gl" style="font: 700 24px 'JetBrains Mono', monospace; color: #9AA4B5; margin-bottom: 12px">32 GB TOTAL · 20 GB MODEL LEAVES LESS ROOM FOR HUGE CONTEXT</div>
+          <div id="w3bar"><div id="w3model">20 GB MODEL</div><div id="w3head">REMAINING HEADROOM</div></div>
+          <div id="w3note">Trim extra background tabs when pushing long prompts.</div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 10 · TIER 4 · 64 GB+ 7:59–9:04 ============ -->
+      <div class="scene" id="s10">
+        <div class="abs tierhead" id="t4head">
+          <div class="th">TIER 4 · <span class="amber">64 GB+</span></div>
+          <div class="ts">High-end unified memory territory</div>
+        </div>
+        <div class="abs" id="t4sub">Mac Studio · Loaded MacBook Pro · Workstation</div>
+
+        <div class="gauge" id="g4" style="top: 380px">
+          <div class="gl"><span>64 GB+ UNIFIED / VRAM</span><span class="cobalt">TARGET ~38 – 45 GB WEIGHTS</span></div>
+          <div class="gbar">
+            <div class="gzone" id="g4zone" style="left: 59.4%; width: 10.9%; border-color: #2D6BFF; background: rgba(45,107,255,.16); color: #A9C2FF; font-size: 24px">~38–45 GB</div>
+            <div class="abs" id="stamp70"><div class="tag tag-amber" style="font-size: 26px; padding: 10px 18px">70B CLASS</div></div>
+          </div>
+          <div class="gcap">Enough room to cross into the classic 70B class.</div>
+        </div>
+
+        <div class="card" id="m7a">
+          <div class="nm">llama3.3:70b</div>
+          <div class="sz">~43 GB · Q4_K_M</div>
+          <div class="mass"><i id="massA"></i></div>
+        </div>
+        <div class="card" id="m7b">
+          <div class="nm">deepseek-r1:70b</div>
+          <div class="sz">~43 GB · Q4_K_M</div>
+          <div class="mass"><i id="massB"></i></div>
+        </div>
+        <div class="card abs" id="m7c">
+          <div class="nm">qwen3.5:35b <span class="mono" style="font-size: 24px; color: var(--mut)">MoE</span></div>
+          <div class="sz">~22 GB</div>
+          <div id="m7cbar"><div id="m7cm"></div><div id="m7ch">MASSIVE CONTEXT + MULTITASKING HEADROOM</div></div>
+        </div>
+
+        <div class="abs" id="q64"><div class="qt">BUY 64 GB JUST FOR LOCAL AI?</div><div class="qu" id="q64u"></div></div>
+
+        <div class="card abs" id="conL">
+          <div class="conh">ON YOUR LAPTOP</div>
+          <div class="cont">LOCAL 70B</div>
+          <div class="mono" style="margin-top: 30px; font-size: 28px; color: var(--mut)">Privacy · predictability</div>
+          <div class="mono" style="margin-top: 14px; font-size: 28px; color: var(--mut)">Zero rate limits · offline control</div>
+        </div>
+        <div class="card abs" id="conR">
+          <div class="conh" style="color: #8FB0FF">REALITY CHECK</div>
+          <div class="cont" style="color: #fff">FRONTIER CLOUD</div>
+          <div class="conitem" id="ci1"><span class="cobalt mono">01</span>Hardest Reasoning</div>
+          <div class="conitem" id="ci2"><span class="cobalt mono">02</span>Live Web Research</div>
+          <div class="conitem" id="ci3"><span class="cobalt mono">03</span>Peak Coding Reliability</div>
+        </div>
+
+        <div id="vtiles">
+          <div class="vtile" id="vt1" style="left: 0; top: 0">PRIVACY</div>
+          <div class="vtile" id="vt2" style="left: 394px; top: 0">PREDICTABILITY</div>
+          <div class="vtile" id="vt3" style="left: 0; top: 250px">ZERO RATE LIMITS</div>
+          <div class="vtile" id="vt4" style="left: 394px; top: 250px">OFFLINE CONTROL</div>
+        </div>
+        <div class="abs" id="vtcap">Sensitive files · client data · proprietary code</div>
+      </div>
+      <!-- ============ SCENE 11 · TOOLS: LM STUDIO vs OLLAMA 9:04–10:25 ============ -->
+      <div class="scene" id="s11">
+        <div class="abs" id="s9head">
+          <div class="eyebrow" style="color: var(--mut)">TOOLS · 08</div>
+          <div class="h1" style="font-size: 76px; margin-top: 12px">Two beginner-friendly tools</div>
+        </div>
+
+        <div class="card abs" id="lm">
+          <div class="toollab"><span>LM STUDIO · VISUAL APP</span><span class="tag tag-amber" style="font-size: 19px; padding: 6px 12px">GUI</span></div>
+          <div class="win">
+            <div class="wbar"><div class="wdot"></div><div class="wdot"></div><div class="wdot"></div></div>
+            <div id="lmside">
+              <div class="sline" style="width: 70%"></div><div class="sline" style="width: 90%"></div><div class="sline" style="width: 55%"></div><div class="sline" style="width: 80%"></div><div class="sline" style="width: 60%"></div><div class="sline" style="width: 85%"></div>
+            </div>
+            <div id="lmmain">
+              <div id="lmsearch">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#9AA4B5" stroke-width="2.4"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 L20 20"/></svg>
+                <span id="lmsearchtxt"></span><span class="caretblk" id="lmcaret" style="height: 26px; width: 3px; background: #9AA4B5"></span>
+              </div>
+              <div id="lmrow">
+                <div class="mn">qwen3.5:9b</div>
+                <div id="lmsize" class="tag tag-slate">6.6 GB</div>
+              </div>
+              <div id="lmsliderrow">
+                <div class="sl"><span>GPU Offload</span><span id="lmslval">auto</span></div>
+                <div id="lmsltrack"><div id="lmslfill"></div><div id="lmslknob"></div></div>
+              </div>
+              <div id="lminput">
+                <div id="lmplaceholder">Message your local model…</div>
+                <div class="tag tag-cobalt" id="lmpdf" style="margin-left: auto">PDF · attached</div>
+              </div>
+            </div>
+          </div>
+          <div class="abs" id="lmport"><div class="tag tag-amber" style="font-size: 26px; padding: 10px 18px">LOCAL SERVER · Port :1234</div></div>
+          <div class="abs" id="lmlic">Free for personal &amp; internal business use · Closed source</div>
+        </div>
+
+        <div class="card abs" id="ol">
+          <div class="toollab"><span>OLLAMA</span><span class="tag tag-mint" style="font-size: 19px; padding: 6px 12px">CLI</span></div>
+          <div id="olbadges">
+            <div class="tag tag-mint">OPEN SOURCE · MIT</div>
+            <div class="tag tag-slate">Background service</div>
+          </div>
+          <div id="olterm">
+            <div id="olcmd"><span class="p">$</span> <span id="oltyped"></span><span class="caretblk" id="olcaret" style="height: 34px; width: 16px"></span></div>
+            <div id="olout">pulling manifest…<br/>running qwen3.5…</div>
+          </div>
+          <div class="abs" id="olapi"><div class="tag tag-cobalt" style="font-size: 26px; padding: 10px 18px">API · Port :11434</div></div>
+          <div id="olpills">
+            <div class="tag tag-slate" style="font-size: 21px">Code Editors</div>
+            <div class="tag tag-slate" style="font-size: 21px">Local Agents</div>
+            <div class="tag tag-slate" style="font-size: 21px">Extensions</div>
+          </div>
+        </div>
+
+        <div class="abs" id="term">
+          <div id="termbar"><div class="wdot" style="background:#5C677D"></div><div class="wdot" style="background:#5C677D"></div><div class="wdot" style="background:#5C677D"></div><div class="tl">terminal · zsh</div></div>
+          <div id="termbody">
+            <div id="pscmd"><span class="p">$</span> <span id="pstyped"></span><span class="caretblk" id="pscaret" style="height: 40px"></span></div>
+            <div id="pstbl">
+              <div class="psrow" id="pshead"><div class="c1">NAME</div><div class="c2">ID</div><div class="c3">SIZE</div><div class="c4">PROCESSOR</div><div class="c5">CONTEXT</div><div class="c6">UNTIL</div></div>
+              <div class="psrow" id="rowA"><div class="c1">qwen3.5:9b</div><div class="c2">a1c4</div><div class="c3">7.4 GB</div><div class="c4">100% GPU</div><div class="c5">8192</div><div class="c6">4 min</div></div>
+              <div class="psrow" id="rowB"><div class="c1">deepseek-r1:14b</div><div class="c2">f3b2</div><div class="c3">9.0 GB</div><div class="c4">35%/65% CPU/GPU</div><div class="c5">8192</div><div class="c6">4 min</div></div>
+            </div>
+            <div id="psok" style="position: static; margin-top: 20px;"><div class="tag tag-mint" style="font-size: 26px; padding: 10px 18px">100% GPU = RIGHT SIZE FOR YOUR HARDWARE</div></div>
+            <div id="pschips">
+              <div class="tag tag-coral" style="font-size: 25px; padding: 10px 18px">DROP ONE TIER DOWN</div>
+              <div class="tag tag-coral" style="font-size: 25px; padding: 10px 18px">SHORTEN CONTEXT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 12 · DECISION RULE 10:25–10:48 [LIGHT] ============ -->
+      <div class="scene" id="s12">
+        <div class="abs" id="s10head">
+          <div class="eyebrow">DECISION RULE · 09</div>
+          <h1>LOCAL OR CLOUD?</h1>
+        </div>
+        <div class="cardL abs" id="dlocal">
+          <div class="dhead" style="color: #15803D">USE LOCAL AI WHEN</div>
+          <div class="ditem"><span class="dnum">01</span><span class="gdot" style="background:#22C55E"></span>Privacy matters</div>
+          <div class="ditem"><span class="dnum">02</span><span class="gdot" style="background:#22C55E"></span>You are offline</div>
+          <div class="ditem"><span class="dnum">03</span><span class="gdot" style="background:#22C55E"></span>Zero usage limits for routine tasks</div>
+          <div class="ditem"><span class="dnum">04</span><span class="gdot" style="background:#22C55E"></span>You enjoy owning your setup</div>
+        </div>
+        <div class="cardL abs" id="dcloud">
+          <div class="dhead" style="color: #2D6BFF">KEEP CLOUD AI FOR</div>
+          <div class="ditem"><span class="dnum">01</span><span class="gdot" style="background:#2D6BFF"></span>Hardest reasoning problems</div>
+          <div class="ditem"><span class="dnum">02</span><span class="gdot" style="background:#2D6BFF"></span>Live web research</div>
+          <div class="ditem"><span class="dnum">03</span><span class="gdot" style="background:#2D6BFF"></span>Not dedicating gigabytes to one task</div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 13 · OUTRO & END CARD 10:48–11:11 [DARK] ============ -->
+      <div class="scene" id="s13">
+        <div class="card abs" id="step1">
+          <div class="stnum">STEP 01</div>
+          <div class="sttxt">KNOW WHICH MODEL FITS YOUR LAPTOP</div>
+          <div class="stsub">That is the tier you just picked.</div>
+        </div>
+        <div class="card abs" id="step2">
+          <div class="stnum">STEP 02</div>
+          <div class="sttxt">MOVE YOUR AI INTO A REAL LOCAL FOLDER</div>
+          <div class="stsub">Works alongside your files — out of disposable browser tabs.</div>
+        </div>
+        <div class="card abs" id="nextcard">
+          <div class="nl">NEXT ON</div>
+          <div class="nb">One<span>More</span>Tab</div>
+          <div class="nh">Breaking down step two in the next episode.</div>
+          <div class="tag tag-amber" style="margin-top: 34px; font-size: 26px; padding: 10px 18px">@OneMoreTab67</div>
+        </div>
+
+        <div class="card abs" id="comments">
+          <div class="ct">Drop your laptop's RAM or GPU VRAM below</div>
+          <div class="chips">
+            <div class="tag tag-slate" style="font-size: 30px; padding: 14px 24px">8 GB</div>
+            <div class="tag tag-slate" style="font-size: 30px; padding: 14px 24px">16 GB</div>
+            <div class="tag tag-slate" style="font-size: 30px; padding: 14px 24px">32 GB</div>
+            <div class="tag tag-amber" style="font-size: 30px; padding: 14px 24px">64 GB+</div>
+          </div>
+          <div class="cs">Compare your tier in the comments.</div>
+        </div>
+
+        <div class="abs" id="endcard">
+          <div class="wm">One<span>More</span>Tab</div>
+          <div class="ul" id="endul"></div>
+          <div class="tag">SEE YOU IN THE NEXT TAB</div>
+          <div class="hd">@OneMoreTab67 · Episode 01 · Local AI · 8 GB to 64 GB</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      /* ===================== CHROME + CH1–CH2 (0:00–2:42) ===================== */
+      const tl = gsap.timeline({ paused: true });
+      const q = (s) => document.querySelector(s);
+      const qa = (s) => Array.from(document.querySelectorAll(s));
+      const showS = (id, t) => { tl.set(id, { opacity: 1 }, t); };
+      const fadeOutS = (id, t, d = 0.3) => { tl.to(id, { opacity: 0, duration: d, ease: "power2.inOut" }, t); };
+      const inUp = (sel, t, o = {}) => tl.fromTo(sel, { opacity: 0, y: o.y ?? 24, x: o.x ?? 0, scale: o.scale ?? 1 }, { opacity: 1, y: 0, x: 0, scale: o.scale ?? 1, duration: o.d ?? 0.5, ease: o.ease ?? "power3.out" }, t);
+      const slideTo = (sel, t, props, d = 0.6) => tl.to(sel, { ...props, duration: d, ease: "power2.inOut" }, t);
+      const growX = (sel, t, d = 0.5, ease = "power3.out") => tl.fromTo(sel, { scaleX: 0 }, { scaleX: 1, duration: d, ease, immediateRender: true }, t);
+      const dimTo = (sel, t, v = 0.35, d = 0.3) => tl.to(sel, { opacity: v, duration: d, ease: "power2.inOut" }, t);
+      const typeTo = (sel, text, t, per = 0.055) => { for (let i = 0; i <= text.length; i++) tl.set(sel, { textContent: text.slice(0, i) }, t + i * per); };
+      const blink = (sel, t0, t1, on = 0.45, off = 0.45) => { for (let t = t0; t < t1; t += on + off) { tl.set(sel, { opacity: 1 }, t); tl.set(sel, { opacity: 0 }, t + on); } };
+
+      tl.set("#vig", { opacity: 0.8 }, 0);
+      /* brand mark */
+      tl.set("#brandmark", { opacity: 0.55 }, 0.5);
+      tl.set("#brandmark", { opacity: 0 }, 52.1);
+      tl.set("#brandmark", { opacity: 0.55 }, 162.2);
+      tl.set("#brandmark", { opacity: 0 }, 625.2);
+      tl.set("#brandmark", { opacity: 0.55 }, 648.6);
+      tl.set("#brandmark", { opacity: 0 }, 662.0);
+
+      /* paper canvas windows: 0:52–2:42 and 10:25–10:48 */
+      tl.set(["#paperbg", "#dots-light"], { opacity: 1 }, 52.25);
+      tl.set("#vig", { opacity: 0 }, 52.25);
+      tl.set(["#paperbg", "#dots-light"], { opacity: 0 }, 162.15);
+      tl.set("#vig", { opacity: 0.8 }, 162.15);
+      tl.set(["#paperbg", "#dots-light"], { opacity: 1 }, 625.35);
+      tl.set("#vig", { opacity: 0 }, 625.35);
+      tl.set(["#paperbg", "#dots-light"], { opacity: 0 }, 648.45);
+      tl.set("#vig", { opacity: 0.8 }, 648.45);
+
+      /* persistent 4-tier tab bar 4:03–9:04 */
+      tl.set("#tabwrap", { opacity: 1, y: -120 }, 243.2);
+      tl.to("#tabwrap", { y: 0, duration: 0.55, ease: "power3.out" }, 243.2);
+      tl.to("#tabwrap", { y: -120, opacity: 0, duration: 0.45, ease: "power2.in" }, 544.1);
+      tl.to("#tabknob", { x: 198.5, duration: 0.5, ease: "power2.inOut" }, 310.25);
+      tl.set("#kl0", { opacity: 0 }, 310.25); tl.set("#kl1", { opacity: 1 }, 310.25);
+      tl.to("#tabknob", { x: 397, duration: 0.5, ease: "power2.inOut" }, 381.25);
+      tl.set("#kl1", { opacity: 0 }, 381.25); tl.set("#kl2", { opacity: 1 }, 381.25);
+      tl.to("#tabknob", { x: 595.5, duration: 0.5, ease: "power2.inOut" }, 479.25);
+      tl.set("#kl2", { opacity: 0 }, 479.25); tl.set("#kl3", { opacity: 1 }, 479.25);
+
+      /* ---------- SCENE 1 · HOOK 0:00–0:19 ---------- */
+      showS("#s1", 0);
+      inUp("#s1card", 0.05, { y: 24, d: 0.5 });
+      inUp("#s1receipt", 1.15, { y: 24, d: 0.45 });
+      growX("#s1strike", 2.1, 0.4, "power2.inOut");
+      slideTo("#s1receipt", 3.0, { x: -70, opacity: 0.4 }, 0.55);
+      inUp("#s1tab", 3.2, { scale: 0.94, y: 18, d: 0.55 });
+      tl.fromTo("#s1lid", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.inOut" }, 5.8);
+      tl.fromTo("#s1deck", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 6.1);
+      tl.fromTo("#s1check", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 7.4);
+      tl.fromTo("#s1dl", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.1);
+      growX("#s1dlfill", 9.3, 2.6, "power1.inOut");
+      tl.fromTo("#s1offline", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 12.2);
+      tl.fromTo("#s1msg2 .tybar:nth-child(1)", { scaleX: 0.2 }, { scaleX: 1, transformOrigin: "0 50%", duration: 0.5, ease: "power2.out" }, 12.7);
+      tl.fromTo("#s1msg2 .tybar:nth-child(2)", { scaleX: 0.2 }, { scaleX: 1, transformOrigin: "0 50%", duration: 0.6, ease: "power2.out" }, 13.1);
+      inUp("#s1pill1", 14.2, { scale: 0.9, y: 12, d: 0.4 });
+      inUp("#s1pill2", 16.1, { scale: 0.9, y: 12, d: 0.4 });
+      tl.fromTo("#s1ring", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.inOut" }, 16.5);
+      tl.fromTo("#s1grp", { scale: 1 }, { scale: 1.02, duration: 3.2, ease: "power2.inOut", immediateRender: false }, 15.8);
+      tl.to("#s1grp", { opacity: 0, duration: 0.45, ease: "power2.inOut" }, 18.5);
+      fadeOutS("#s1", 18.85, 0.2);
+
+      /* ---------- SCENE 2 · THE CATCH 0:19–0:38 ---------- */
+      showS("#s2", 19.1);
+      tl.fromTo("#catchbar", { opacity: 1, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.55, ease: "power3.out" }, 19.2);
+      tl.fromTo("#catchsub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 19.7);
+      tl.to("#catchbar", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.45, ease: "power2.inOut" }, 21.95);
+      slideTo("#catchsub", 21.95, { opacity: 0, y: -10 }, 0.3);
+      tl.set("#snappy", { opacity: 1 }, 22.25);
+      inUp("#snappy", 22.3, { x: -30, y: 0, d: 0.5 });
+      growX("#snfill", 22.4, 4.4, "power1.out");
+      for (let i = 0; i < 14; i++) {
+        const d = document.createElement("i"); d.id = "sndot" + i; d.style.left = (8 + i * 56) + "px"; q("#sndots").appendChild(d);
+        tl.fromTo(d, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power3.out" }, 22.6 + i * 0.28);
+      }
+      tl.fromTo("#paint", { opacity: 0, x: 30, y: 0 }, { opacity: 1, x: 0, y: 0, duration: 0.5, ease: "power3.out" }, 24.6);
+      tl.fromTo("#paintcur", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 25.0);
+      for (let i = 0; i <= 24; i++) {
+        const w = 4 + i * 2.4;
+        tl.set("#paintfill", { width: w + "px" }, 25.0 + i * 0.083);
+        tl.set("#paintcur", { x: w }, 25.0 + i * 0.083);
+      }
+      tl.to(["#snappy", "#paint"], { opacity: 0, scale: 0.96, duration: 0.35, ease: "power2.inOut" }, 27.2);
+      inUp("#spec", 27.45, { y: 26, scale: 0.97, d: 0.55 });
+      tl.set(".specrow", { opacity: 0.35 }, 27.45);
+      tl.to("#fmemrow", { opacity: 1, borderColor: "#F6D32D", duration: 0.28, ease: "power2.out" }, 29.2);
+      tl.set("#memnums", { opacity: 1 }, 29.35);
+      tl.set("#mem100", { opacity: 1 }, 33.2);
+      tl.fromTo("#ms1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 33.3);
+      tl.fromTo("#ms2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 33.8);
+      tl.fromTo("#ms3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 34.4);
+      tl.set("#promptline", { opacity: 1 }, 35.4);
+      blink("#promptcur", 35.4, 38.4);
+      tl.fromTo("#spec", { scale: 1 }, { scale: 1.04, duration: 4.2, ease: "power2.inOut", immediateRender: false }, 29.3);
+      tl.to("#spec", { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 37.4);
+      fadeOutS("#s2", 37.6, 0.2);
+
+      /* ---------- SCENE 3 · FOUR TIERS 0:38–0:52 ---------- */
+      showS("#s3", 38.0);
+      inUp("#s3head", 38.0, { y: 18 });
+      ["#tc1", "#tc2", "#tc3", "#tc4"].forEach((s, i) => { tl.set(s, { opacity: 1 }, 38.15 + i * 0.14); inUp(s, 38.15 + i * 0.14, { y: 30, d: 0.5 }); });
+      ["#tc1 .tn", "#tc2 .tn", "#tc3 .tn", "#tc4 .tn"].forEach((s, i) => {
+        tl.fromTo(s, { opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1, duration: 0.26, ease: "power3.out" }, 42.0 + i * 0.18);
+      });
+      [".tcard:nth-child(1) .tpill"].forEach(() => {});
+      ["#tc1 .tpill", "#tc2 .tpill", "#tc3 .tpill", "#tc4 .tpill"].forEach((s, i) => {
+        tl.fromTo(s, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 45.0 + i * 0.22);
+      });
+      slideTo("#tiergrid", 48.4, { x: -84, scale: 0.86, transformOrigin: "0 50%" }, 0.7);
+      inUp("#cloudtab", 48.5, { x: 40, y: 24, d: 0.55 });
+      tl.to("#s3", { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 51.5);
+
+      /* ---------- SCENE 4 · THE 5 GB MISTAKE 0:52–1:10 [LIGHT] ---------- */
+      showS("#s4", 52.4);
+      inUp("#s4head", 52.5, { y: 20, d: 0.55 });
+      inUp("#ram8lab", 57.6, { y: 12 });
+      tl.fromTo("#ram8", { opacity: 0, scaleX: 0.5, transformOrigin: "0 50%" }, { opacity: 1, scaleX: 1, duration: 0.5, ease: "power3.out" }, 58.0);
+      tl.fromTo("#blkModel", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 58.35);
+      tl.fromTo("#fitTag", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 62.2);
+      tl.fromTo("#blkKV", { opacity: 0, x: 260 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 65.4);
+      tl.fromTo("#blkOS", { opacity: 0, x: 340 }, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, 65.62);
+      tl.fromTo("#oomzone", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 65.85);
+      tl.to("#oomzone", { opacity: 0.5, duration: 0.18, yoyo: true, repeat: 5, ease: "power1.inOut" }, 66.1);
+      tl.to("#fitTag", { opacity: 0, duration: 0.15 }, 65.85);
+      tl.set("#oomTag", { opacity: 1 }, 65.95);
+      inUp("#s4cap", 66.4, { y: 14 });
+      fadeOutS("#s4", 69.75, 0.35);
+
+      /* ---------- SCENE 5 · THREE BUCKETS 1:10–2:42 [LIGHT] ---------- */
+      showS("#s5", 70.2);
+      inUp("#s5top", 70.25, { y: 16, d: 0.5 });
+      ["#b1", "#b2", "#b3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 70.4 + i * 0.12));
+
+      /* bucket 1 focus */
+      tl.to(["#b2", "#b3"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 74.2);
+      tl.set("#b1", { zIndex: 6, opacity: 1 }, 74.2);
+      slideTo("#b1", 74.2, { x: -40, width: 800 }, 0.6);
+      tl.fromTo("#q4chip", { opacity: 0, y: -12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }, 79.2);
+      inUp("#q4vis", 79.55, { y: 12, d: 0.45 });
+      tl.fromTo("#mostint", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 86.2);
+      tl.fromTo("#trapflag", { opacity: 0, scale: 1.5, rotation: -14 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.28, ease: "power3.out" }, 91.2);
+      inUp("#eq", 93.15, { y: 14, d: 0.4 });
+      tl.fromTo("#eqsl", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out", transformOrigin: "0 50%" }, 93.6);
+      tl.to("#eq", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 96.15);
+      tl.set("#bitswrap", { opacity: 1 }, 96.35);
+      tl.set("#b1", { opacity: 0.8 }, 96.3);
+      const BIT_H = [130, 130, 260, 130, 195, 130, 260, 130];
+      BIT_H.forEach((h, i) => tl.to(`#bitsbars .bitbar:nth-child(${i + 1}) i`, { height: h, duration: 0.45, ease: "power3.out" }, 96.45 + i * 0.05));
+      tl.fromTo("#avgline", { opacity: 0, scaleX: 0, transformOrigin: "0 50%" }, { opacity: 1, scaleX: 1, duration: 0.55, ease: "power2.inOut" }, 102.2);
+      tl.fromTo("#avglab", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 102.55);
+      inUp("#thumb", 107.2, { y: 18, d: 0.45 });
+
+      /* bucket 2 focus */
+      tl.to(["#eq", "#bitswrap", "#thumb"], { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 115.0);
+      slideTo("#b1", 115.2, { x: 0, width: 620, opacity: 0.35 }, 0.6);
+      tl.set("#b1", { zIndex: 1 }, 115.2);
+      tl.set("#b2", { zIndex: 7 }, 115.2);
+      tl.set("#b3", { opacity: 1 }, 115.2);
+      tl.to("#b2", { opacity: 1, borderColor: "#F6D32D", boxShadow: "0 0 0 3px rgba(246,211,45,.55)", duration: 0.35 }, 115.2);
+      tl.to("#b2 .bt", { color: "#B48A00", duration: 0.35 }, 115.2);
+      tl.to("#kvfill", { height: 150, duration: 0.5, ease: "power2.inOut" }, 122.2);
+      tl.fromTo("#kvlab", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 122.4);
+      tl.set(["#kvghost", "#kvghostlab"], { opacity: 1 }, 122.9);
+      tl.to("#kvlab", { opacity: 0, duration: 0.25 }, 128.9);
+      tl.fromTo("#pdfchip", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 128.3);
+      tl.set("#kvtok", { opacity: 1, textContent: "32K tokens" }, 129.2);
+      tl.to("#kvfill", { height: 215, duration: 0.5, ease: "power2.inOut" }, 129.4);
+      tl.set("#kvtok", { textContent: "64K tokens" }, 131.3);
+      tl.to("#kvfill", { height: 300, duration: 0.5, ease: "power2.inOut" }, 131.4);
+      tl.set("#kvtok", { textContent: "128K tokens" }, 133.3);
+      tl.to("#kvfill", { height: 445, duration: 0.55, ease: "power2.inOut" }, 133.4);
+      tl.fromTo("#kvrim", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 137.2);
+      tl.to("#kvrim", { opacity: 0.45, duration: 0.4 }, 137.9);
+      tl.to("#b2", { boxShadow: "0 0 0 0 rgba(246,211,45,0)", duration: 0.4 }, 137.6);
+
+      /* bucket 3 focus */
+      dimTo(["#b1", "#b2"], 144.2, 0.4, 0.35);
+      tl.set("#b3", { zIndex: 8 }, 144.2);
+      tl.to("#b3", { opacity: 1, borderColor: "#F6D32D", boxShadow: "0 0 0 3px rgba(246,211,45,.55)", duration: 0.35 }, 144.2);
+      tl.to("#b3 .bt", { color: "#B48A00", duration: 0.35 }, 144.2);
+      ["#osc1", "#osc2", "#osc3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 146.2 + i * 2.0));
+
+      /* merge → budget bar */
+      tl.to(["#b1", "#b2", "#b3"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 152.15);
+      tl.set("#budget", { opacity: 1 }, 152.6);
+      tl.set("#bseg1", { transformOrigin: "0 50%" }, 152.6);
+      growX("#bseg1", 152.7, 0.55);
+      growX("#bseg2", 153.0, 0.45);
+      growX("#bseg3", 153.2, 0.45);
+      tl.set("#not95", { opacity: 1 }, 156.5);
+      tl.fromTo("#not95 .tag", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 156.5);
+      growX("#not95x", 157.0, 0.3, "power2.out");
+      tl.to(["#s5top", "#budget"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 161.7);
+      fadeOutS("#s5", 161.8, 0.3);
+
+      /* ---------- SCENE 6 · VRAM vs UNIFIED 2:42–3:50 ---------- */
+      showS("#s6", 162.4);
+      inUp("#s6headL", 162.5, { y: -18, d: 0.5 });
+      inUp("#s6headR", 162.5, { y: -18, d: 0.5 });
+      tl.fromTo("#divider", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.6, ease: "power2.inOut" }, 162.6);
+      /* left dedicated */
+      tl.fromTo("#left", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 163.0);
+      dimTo("#right", 170.2, 0.3, 0.35);
+      tl.fromTo("#leftcap", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 170.2);
+      tl.fromTo("#vramBox", { opacity: 0, scale: 0.96, borderColor: "#22C55E" }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 170.5);
+      tl.fromTo("#ramBox", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 170.9);
+      tl.fromTo("#vramNum", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 179.2);
+      tl.fromTo("#ramNum", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 179.5);
+      tl.fromTo("#ceiling", { opacity: 0, scaleX: 0, transformOrigin: "0 50%" }, { opacity: 1, scaleX: 1, duration: 0.55, ease: "power2.inOut" }, 181.0);
+      tl.fromTo("#ceillab", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 181.2);
+      /* spill */
+      tl.set(["#pcie", "#pcielab"], { opacity: 1 }, 186.2);
+      tl.fromTo("#pcie", { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.4, ease: "power2.inOut" }, 186.2);
+      ["#mblk1", "#mblk4", "#mblk2", "#mblk3"].forEach((s, i) => tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 185.6 + i * 0.08));
+      tl.set("#mblk3", { x: 0, y: 0 }, 186.4);
+      tl.set("#mblk4", { x: 0, y: 0 }, 186.4);
+      tl.to("#mblk4", { x: 150, y: -96, duration: 0.35, ease: "power1.out" }, 186.55);
+      tl.to("#mblk4", { x: 470, y: 20, duration: 0.45, ease: "power1.in" }, 186.9);
+      tl.to("#mblk3", { x: 150, y: -96, duration: 0.35, ease: "power1.out" }, 187.15);
+      tl.to("#mblk3", { x: 470, y: 20, duration: 0.45, ease: "power1.in" }, 187.5);
+      tl.fromTo("#pdot", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 194.2);
+      tl.fromTo("#pdot", { x: 0 }, { x: 58, duration: 0.5, ease: "power1.inOut", yoyo: true, repeat: 7, immediateRender: false }, 194.3);
+      tl.fromTo("#spdlab", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 194.2);
+      tl.set("#spdcurve", { opacity: 1 }, 194.2);
+      tl.fromTo("#spdpath", { strokeDashoffset: 520 }, { strokeDashoffset: 0, duration: 0.75, ease: "power2.inOut" }, 194.35);
+      /* right unified */
+      dimTo("#left", 201.2, 0.25, 0.35);
+      tl.set("#right", { zIndex: 5 }, 201.2);
+      tl.to("#right", { opacity: 1, duration: 0.35 }, 201.2);
+      tl.fromTo("#rightcap", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 201.3);
+      tl.fromTo("#unibox", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 201.4);
+      tl.fromTo(["#coreCpu", "#coreGpu"], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.12 }, 201.8);
+      tl.fromTo("#memchips", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 202.1);
+      tl.fromTo("#zerobadge", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 205.6);
+      tl.fromTo("#capnum", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 211.5);
+      tl.fromTo("#unibox", { scale: 1 }, { scale: 1.04, duration: 3.2, ease: "power2.inOut", immediateRender: false }, 211.3);
+      tl.fromTo("#reserved", { opacity: 0, scaleX: 0, transformOrigin: "100% 50%" }, { opacity: 1, scaleX: 1, duration: 0.55, ease: "power2.inOut" }, 219.2);
+      tl.fromTo("#notfull", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 219.6);
+      fadeOutS("#s6", 229.8, 0.35);
+
+      /* ---------- SCENE 6B · CHEAT SHEET 3:50–4:03 ---------- */
+      showS("#s6b", 230.2);
+      inUp("#cheat", 230.3, { y: 26, scale: 0.97, d: 0.55 });
+      tl.to("#crow1", { opacity: 1, borderColor: "#F6D32D", duration: 0.3, ease: "power2.out" }, 235.2);
+      tl.set("#crow1 .who", { color: "#F4F6F9" }, 235.2);
+      tl.set("#crow1 .what", { color: "#F6D32D" }, 235.2);
+      tl.set("#crow1 .arrow", { color: "#F6D32D" }, 235.2);
+      tl.to("#crow2", { opacity: 1, borderColor: "#F6D32D", duration: 0.3, ease: "power2.out" }, 238.2);
+      tl.set("#crow2 .who", { color: "#F4F6F9" }, 238.2);
+      tl.set("#crow2 .what", { color: "#F6D32D" }, 238.2);
+      tl.set("#crow2 .arrow", { color: "#F6D32D" }, 238.2);
+      fadeOutS("#s6b", 242.5, 0.3);
+
+      /* ---------- SCENE 7 · TIER 1 · 8 GB 4:03–5:09 ---------- */
+      showS("#s7", 243.3);
+      inUp("#t1head", 243.35, { y: 26, d: 0.55 });
+      tl.fromTo("#g1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 249.2);
+      tl.fromTo("#g1zone", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 249.5);
+      tl.fromTo(["#t1ghostA", "#t1ghostB"], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.14 }, 253.2);
+      tl.to(["#t1ghostA", "#t1ghostB"], { opacity: 0.25, duration: 0.4 }, 256.4);
+      tl.fromTo("#t1small", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 256.6);
+      /* model cards */
+      inUp("#mc1", 263.2, { y: 28, d: 0.5 });
+      growX("#mc1 .mcbar", 263.5, 0.6, "power3.out");
+      inUp("#mc2", 270.2, { y: 28, d: 0.5 });
+      growX("#mc2 .mcbar", 270.5, 0.6, "power3.out");
+      inUp("#mc3", 274.3, { y: 28, d: 0.5 });
+      growX("#mc3 .mcbar", 274.6, 0.6, "power3.out");
+      tl.to("#g1", { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 263.0);
+      tl.to(["#t1ghostA", "#t1ghostB", "#t1small"], { opacity: 0.22, duration: 0.4, ease: "power2.inOut" }, 274.4);
+      /* good / bad */
+      tl.to(["#mc1", "#mc2", "#mc3"], { opacity: 0, x: -40, duration: 0.4, ease: "power2.inOut" }, 283.1);
+      tl.to(["#g1", "#t1ghostA", "#t1ghostB", "#t1small"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 283.1);
+      tl.to("#t1head", { opacity: 0.35, duration: 0.35 }, 283.2);
+      tl.set("#gfbad", { opacity: 1 }, 283.3);
+      inUp("#gfbad .glw", 283.3, { y: 14 });
+      const GITEMS = ["Offline drafting", "Rewriting emails", "Short note summaries", "Basic translation", "Simple lookups"];
+      GITEMS.forEach((_, i) => tl.fromTo(`#gfbad .gitem:nth-of-type(${i + 2})`, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 283.8 + i * 1.5));
+      tl.set("#gfbad2", { opacity: 1 }, 295.2);
+      inUp("#gfbad2 .glw", 295.2, { y: 14 });
+      [1, 2, 3].forEach((n, i) => tl.fromTo(`#gfbad2 .gitem:nth-of-type(${n + 1})`, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 296.0 + i * 1.9));
+      inUp("#gbadcap", 301.6, { y: 12 });
+      /* punchline */
+      tl.to(["#gfbad", "#gfbad2", "#gbadcap"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 304.7);
+      tl.set("#t1head", { opacity: 0, duration: 0.3 }, 304.9);
+      tl.set("#g1", { opacity: 0, duration: 0.3 }, 304.9);
+      tl.fromTo("#punch", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 305.2);
+      tl.to("#punch .b", { opacity: 0.4, duration: 1.2, ease: "power1.out" }, 306.6);
+      fadeOutS("#s7", 309.5, 0.3);
+
+      /* ---------- SCENE 8 · TIER 2 · 16 GB 5:10–6:20 ---------- */
+      showS("#s8", 310.3);
+      inUp("#t2head", 310.35, { y: 26, d: 0.55 });
+      inUp("#t2badge", 313.4, { y: 14, d: 0.45 });
+      tl.fromTo("#g2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 320.3);
+      tl.to(["#g2", "#t2badge"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 328.7);
+      tl.to("#t2head", { opacity: 0.35, duration: 0.35 }, 328.9);
+      tl.fromTo("#t2table", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 329.3);
+      const ROWS = [["#tr1", 329.6], ["#tr2", 336.4], ["#tr3", 343.5], ["#tr4", 350.4]];
+      ROWS.forEach(([r, t], i) => {
+        tl.to(r, { opacity: 1, duration: 0.32, ease: "power2.out" }, t);
+        tl.fromTo(r, { x: -20 }, { x: 0, duration: 0.4, ease: "power3.out" }, t);
+        if (i > 0) tl.to(ROWS[i - 1][0], { opacity: 0.45, duration: 0.3, ease: "power2.inOut" }, t);
+        if (i === 3) tl.to(["#tr4"], { borderColor: "rgba(246,211,45,.5)", boxShadow: "0 0 0 1px rgba(246,211,45,.35)", borderRadius: "10px", duration: 0.35 }, t + 0.1);
+      });
+      tl.fromTo("#t2table", { scale: 1 }, { scale: 1.015, duration: 9.6, ease: "power1.inOut", immediateRender: false }, 350.3);
+      /* daily use chips */
+      tl.to("#t2table", { y: -150, opacity: 0.32, scale: 0.94, duration: 0.5, ease: "power2.inOut" }, 360.1);
+      ["#t2chip1"].forEach(() => {});
+      qa("#t2chips .t2chip").forEach((el, i) => tl.fromTo(el, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 360.4 + i * 1.1));
+      /* context slider card */
+      tl.to(["#t2chips", "#t2table", "#t2head"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 367.9);
+      tl.fromTo("#ctxcard", { opacity: 0, y: 30, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 368.3);
+      tl.set("#ctxval", { textContent: "8K" }, 368.3);
+      tl.to("#ctxfill", { scaleX: 0.06, duration: 0.55, ease: "power2.inOut" }, 369.0);
+      tl.to("#ctxknob", { x: 54, duration: 0.55, ease: "power2.inOut" }, 369.0);
+      /* crank up: slider drags right to 64K */
+      tl.set("#fanwrap", { opacity: 1 }, 370.6);
+      tl.set("#ctxval", { textContent: "16K" }, 371.4);
+      tl.to("#ctxfill", { scaleX: 0.24, backgroundColor: "#F6D32D", duration: 0.5, ease: "power2.inOut" }, 371.4);
+      tl.to("#ctxknob", { x: 215, duration: 0.5, ease: "power2.inOut" }, 371.4);
+      tl.set("#ctxval", { textContent: "32K" }, 372.2);
+      tl.to("#ctxfill", { scaleX: 0.44, backgroundColor: "#EF4444", duration: 0.5, ease: "power2.inOut" }, 372.2);
+      tl.to("#ctxknob", { x: 394, duration: 0.5, ease: "power2.inOut" }, 372.2);
+      tl.set("#ctxval", { textContent: "64K" }, 373.0);
+      tl.to("#ctxfill", { scaleX: 0.62, duration: 0.5, ease: "power2.inOut" }, 373.0);
+      tl.to("#ctxknob", { x: 555, duration: 0.5, ease: "power2.inOut" }, 373.0);
+      tl.to("#fan", { rotation: 720, duration: 2.2, ease: "power1.in" }, 371.2);
+      tl.set("#fanlab", { textContent: "fan: spinning" }, 372.4);
+      tl.to("#fanlab", { color: "#EF4444", duration: 0.3 }, 372.4);
+      tl.to("#ctxval", { color: "#EF4444", duration: 0.3 }, 372.4);
+      /* pull back + toggle */
+      tl.set("#ctxval", { textContent: "16K" }, 374.3);
+      tl.to("#ctxval", { color: "#22C55E", duration: 0.3 }, 374.3);
+      tl.to("#ctxfill", { scaleX: 0.24, backgroundColor: "#22C55E", duration: 0.55, ease: "power2.inOut" }, 374.3);
+      tl.to("#ctxknob", { x: 215, duration: 0.55, ease: "power2.inOut" }, 374.3);
+      tl.to("#fan", { rotation: 0, duration: 0.4, ease: "power2.out" }, 374.3);
+      tl.set("#fanlab", { textContent: "fan: calm" }, 374.6);
+      tl.to("#fanlab", { color: "#9AA4B5", duration: 0.3 }, 374.6);
+      tl.to("#qkvtog", { backgroundColor: "#22C55E", duration: 0.25 }, 374.8);
+      tl.to("#qkvdot", { x: 40, backgroundColor: "#FFFFFF", duration: 0.25, ease: "power2.inOut" }, 374.8);
+      tl.set("#qkvstate", { textContent: "ON", color: "#22C55E" }, 374.85);
+      fadeOutS("#s8", 379.6, 0.3);
+
+      /* ---------- SCENE 9 · TIER 3 · 32 GB 6:21–7:58 ---------- */
+      showS("#s9", 381.3);
+      inUp("#t3head", 381.35, { y: 26, d: 0.55 });
+      tl.fromTo("#t3badge", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 384.4);
+      tl.fromTo("#g3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 388.3);
+      tl.to(["#g3", "#t3badge"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 392.9);
+      tl.to("#t3head", { opacity: 0.35, duration: 0.35 }, 392.9);
+      tl.fromTo("#moded", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 393.2);
+      tl.fromTo("#modee", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 393.6);
+      tl.to("#t3pills", { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 399.9);
+      tl.to("#t3head", { opacity: 0, duration: 0.3 }, 399.9);
+
+      /* signature MoE diagram: 16 experts, 2 active per token */
+      const exps = [];
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement("div"); d.className = "exp";
+        d.style.left = ((i % 4) * 138) + "px"; d.style.top = (Math.floor(i / 4) * 138) + "px";
+        q("#moegrid").appendChild(d); exps.push(d);
+      }
+      tl.set("#moegrid", { opacity: 1 }, 400.3);
+      exps.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.32, ease: "power3.out" }, 400.3 + i * 0.025));
+      inUp("#moeright", 400.6, { y: 18, d: 0.5 });
+      const PULSES = [[2, 9], [5, 14], [1, 11], [6, 12], [3, 8], [10, 15], [0, 13], [4, 7], [2, 14], [5, 9], [1, 12], [6, 11]];
+      PULSES.forEach((pair, p) => {
+        const t = 401.6 + p * 0.86;
+        tl.to(exps, { backgroundColor: "#232A36", borderColor: "#323A4A", duration: 0.16 }, t);
+        tl.to([exps[pair[0]], exps[pair[1]]], { backgroundColor: "#F6D32D", borderColor: "#F6D32D", duration: 0.16, ease: "power2.out" }, t + 0.05);
+      });
+      tl.fromTo("#moestamp", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 407.2);
+      tl.to(["#moegrid", "#moeright", "#moestamp"], { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 413.1);
+
+      /* 32 GB model matrix */
+      tl.fromTo("#t3matrix", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 415.4);
+      const M3 = [["#m3r1", 415.7], ["#m3r2", 423.5], ["#m3r3", 434.3], ["#m3r4", 442.3], ["#m3r5", 452.3]];
+      M3.forEach(([r, t], i) => {
+        tl.to(r, { opacity: 1, duration: 0.3, ease: "power2.out" }, t);
+        tl.fromTo(r, { x: -18 }, { x: 0, duration: 0.4, ease: "power3.out" }, t);
+        if (i === 1) tl.to(r, { borderLeft: "4px solid #2D6BFF", paddingLeft: "16px", duration: 0.3 }, t + 0.1);
+        if (i > 0 && i < 4) tl.to(M3[i - 1][0], { opacity: 0.45, duration: 0.3, ease: "power2.inOut" }, t);
+        if (i === 4) tl.to("#t3matrix .m3row", { opacity: 1, duration: 0.35, ease: "power2.out" }, t + 0.15);
+      });
+      tl.to("#t3matrix", { opacity: 0, y: -24, duration: 0.4, ease: "power2.inOut" }, 456.9);
+
+      /* workflow row */
+      showS("#t3work", 457.3);
+      ["#wc1", "#wc2", "#wc3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 457.4 + i * 0.35));
+      tl.fromTo("#wirepath", { strokeDashoffset: 1740 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 465.3);
+      tl.fromTo("#realchip", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 466.2);
+      tl.set(["#w3tabs"], { opacity: 0 }, 471.2);
+      ["#bt1", "#bt2", "#bt3"].forEach((s, i) => {
+        tl.fromTo(s, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 471.3 + i * 0.3);
+      });
+      tl.fromTo("#t3warn", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 471.5);
+      tl.to("#wc1", { opacity: 0.35, duration: 0.3 }, 471.5);
+      tl.to("#wc2", { opacity: 0.35, duration: 0.3 }, 471.5);
+      tl.to("#wc3", { opacity: 0.35, duration: 0.3 }, 471.5);
+      tl.to("#realchip", { opacity: 0.35, duration: 0.3 }, 471.5);
+      [["#bt1", 472.8], ["#bt2", 474.2], ["#bt3", 475.4]].forEach(([s, t]) => {
+        tl.to(s, { opacity: 0, x: 16, duration: 0.32, ease: "power2.inOut" }, t);
+      });
+      tl.to("#w3head", { flexGrow: 1, duration: 0.5, ease: "power2.inOut" }, 472.8);
+      fadeOutS("#s9", 477.7, 0.35);
+
+      /* ---------- SCENE 10 · TIER 4 · 64 GB+ 7:59–9:04 ---------- */
+      showS("#s10", 479.3);
+      inUp("#t4head", 479.35, { y: 26, d: 0.55 });
+      inUp("#t4sub", 480.4, { y: 14, d: 0.45 });
+      tl.fromTo("#g4", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 488.3);
+      tl.fromTo("#g4zone", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 488.6);
+      tl.fromTo("#stamp70", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.32, ease: "power3.out" }, 489.3);
+      tl.fromTo("#m7a", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 495.4);
+      growX("#massA", 495.7, 0.7, "power3.out");
+      tl.fromTo("#m7b", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 496.5);
+      growX("#massB", 496.8, 0.7, "power3.out");
+      tl.fromTo("#m7c", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 503.4);
+      tl.fromTo("#m7cm", { scaleX: 0 }, { scaleX: 1, transformOrigin: "0 50%", duration: 0.7, ease: "power3.out" }, 503.7);
+      tl.to(["#m7a", "#m7b"], { opacity: 0.55, duration: 0.35 }, 503.4);
+      /* honest question */
+      tl.to(["#g4", "#m7a", "#m7b", "#m7c", "#t4head", "#t4sub"], { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 513.1);
+      tl.fromTo("#q64", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 513.3);
+      tl.to("#q64u", { width: 760, duration: 0.65, ease: "power2.inOut" }, 514.2);
+      tl.to("#q64", { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 519.8);
+      /* contrast board */
+      tl.fromTo("#conL", { opacity: 0, x: -26, y: 0 }, { opacity: 1, x: 0, y: 0, duration: 0.5, ease: "power3.out" }, 520.3);
+      tl.fromTo("#conR", { opacity: 0, x: 26, y: 0 }, { opacity: 1, x: 0, y: 0, duration: 0.5, ease: "power3.out" }, 520.45);
+      ["#ci1", "#ci2", "#ci3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.38, ease: "power3.out" }, 523.3 + i * 2.9));
+      /* what 64 GB buys */
+      tl.to("#conR", { opacity: 0.3, duration: 0.4, ease: "power2.inOut" }, 532.2);
+      tl.to("#conL", { opacity: 0.18, duration: 0.4, ease: "power2.inOut" }, 532.2);
+      ["#vt1", "#vt2", "#vt3", "#vt4"].forEach((s, i) => tl.fromTo(s, { opacity: 0, y: 26, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out" }, 532.4 + i * 0.55));
+      inUp("#vtcap", 536.6, { y: 12 });
+      tl.to("#vtiles", { scale: 1 }, { duration: 0.1 }, 536.6);
+      fadeOutS("#s10", 543.4, 0.35);
+
+      /* ---------- SCENE 11 · TOOLS 9:04–10:25 ---------- */
+      showS("#s11", 544.4);
+      inUp("#s9head", 545.6, { y: 18, d: 0.5 });
+      tl.fromTo("#lm", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 545.2);
+      tl.fromTo("#ol", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 545.45);
+      /* LM Studio focus */
+      tl.to("#s9head", { opacity: 0, duration: 0.35 }, 555.2);
+      tl.to("#ol", { opacity: 0.25, duration: 0.35, ease: "power2.inOut" }, 555.2);
+      tl.to("#lm", { scale: 1.05, borderColor: "#F6D32D", transformOrigin: "50% 50%", duration: 0.65, ease: "power2.inOut" }, 555.2);
+      blink("#lmcaret", 556.0, 562.3);
+      typeTo("#lmsearchtxt", 'qwen3.5', 562.3, 0.085);
+      tl.to("#lmsize", { scale: 1.14, borderColor: "#F6D32D", color: "#F6D32D", duration: 0.25, ease: "power2.out" }, 565.2);
+      tl.to("#lmsize", { scale: 1, duration: 0.25, ease: "power2.inOut" }, 565.7);
+      tl.to("#lmslfill", { width: "82%", duration: 0.55, ease: "power2.inOut" }, 567.2);
+      tl.to("#lmslknob", { x: 310, duration: 0.55, ease: "power2.inOut" }, 567.2);
+      tl.set("#lmslval", { textContent: "max", color: "#22C55E" }, 567.7);
+      tl.fromTo("#lmpdf", { opacity: 0, scale: 0.85, y: 6 }, { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "power3.out" }, 569.2);
+      tl.fromTo("#lmport", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 570.3);
+      tl.fromTo("#lmlic", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 576.3);
+      /* Ollama focus */
+      tl.to("#lm", { opacity: 0.25, scale: 1, borderColor: "#323A4A", duration: 0.45, ease: "power2.inOut" }, 582.2);
+      tl.to("#ol", { opacity: 1, scale: 1.05, borderColor: "#F6D32D", transformOrigin: "50% 50%", duration: 0.6, ease: "power2.inOut" }, 582.3);
+      tl.fromTo("#olbadges", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 582.8);
+      blink("#olcaret", 584.0, 588.4);
+      typeTo("#oltyped", "ollama run qwen3.5", 588.3, 0.07);
+      tl.fromTo("#olout", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 593.6);
+      tl.fromTo("#olapi", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 595.3);
+      tl.fromTo("#olpills", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 596.3);
+      /* ollama ps terminal */
+      tl.to(["#lm", "#ol"], { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 600.5);
+      tl.fromTo("#term", { opacity: 0, scale: 0.95, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "power3.out" }, 601.4);
+      blink("#pscaret", 601.8, 602.1);
+      typeTo("#pstyped", "ollama ps", 601.9, 0.075);
+      blink("#pscaret", 602.8, 609.0);
+      tl.fromTo("#pstbl", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 607.4);
+      tl.fromTo("#rowA", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 612.2);
+      tl.fromTo("#psok", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 613.0);
+      
+      tl.fromTo("#rowB", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 617.3);
+      tl.to("#rowA", { opacity: 0.55, duration: 0.3 }, 617.3);
+      tl.fromTo("#pschips", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 622.3);
+      tl.to("#term", { opacity: 0, duration: 0.4, ease: "power2.inOut" }, 624.6);
+
+      /* ---------- SCENE 12 · DECISION RULE 10:25–10:48 [LIGHT] ---------- */
+      showS("#s12", 625.5);
+      inUp("#s10head", 625.55, { y: 20, d: 0.55 });
+      tl.fromTo("#dlocal", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 629.3);
+      qa("#dlocal .ditem").forEach((el, i) => tl.fromTo(el, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 629.9 + i * 1.25));
+      tl.fromTo("#dcloud", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 636.3);
+      qa("#dcloud .ditem").forEach((el, i) => tl.fromTo(el, { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, 637.0 + i * 1.55));
+      fadeOutS("#s12", 647.9, 0.4);
+
+      /* ---------- SCENE 13 · OUTRO 10:48–11:11 [DARK] ---------- */
+      showS("#s13", 648.5);
+      tl.fromTo("#step1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 648.6);
+      tl.fromTo("#step2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 651.3);
+      tl.fromTo("#step1", { borderColor: "#323A4A" }, { borderColor: "#22C55E", duration: 0.4 }, 652.2);
+      tl.fromTo("#nextcard", { opacity: 0, y: 26, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 657.4);
+      tl.to(["#step1", "#step2", "#nextcard"], { opacity: 0, duration: 0.35, ease: "power2.inOut" }, 661.2);
+      tl.fromTo("#comments", { opacity: 0, y: 30, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 661.4);
+      tl.to("#comments", { opacity: 0, y: -20, duration: 0.4, ease: "power2.inOut" }, 667.3);
+      tl.fromTo("#endcard", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 667.7);
+      tl.to("#endul", { width: 520, duration: 0.8, ease: "power2.inOut" }, 668.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+
+    </script>
+  </body>
+</html>

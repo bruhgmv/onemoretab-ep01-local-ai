@@ -1,0 +1,289 @@
+      <style>
+        /* sc6 hardware */
+        #s6headL { left: 96px; top: 110px; width: 800px; text-align: center; }
+        #s6headR { left: 1024px; top: 110px; width: 800px; text-align: center; }
+        #s6headL .h3, #s6headR .h3 { font-size: 54px; }
+        #divider { left: 959px; top: 110px; width: 2px; height: 800px; background: #323A4A; transform-origin: 50% 0; opacity: 0; }
+        #left { left: 96px; top: 230px; width: 860px; height: 720px; }
+        #right { left: 1024px; top: 230px; width: 800px; height: 720px; }
+        .hwlab { font: 700 22px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mut); text-transform: uppercase; }
+        #leftcap { left: 96px; top: 226px; opacity: 0; }
+        #rightcap { left: 1024px; top: 226px; opacity: 0; }
+        #vramBox { position: absolute; left: 20px; top: 90px; width: 360px; height: 240px; border: 3px solid var(--mint); border-radius: 18px; background: rgba(34,197,94,.07); }
+        #vramBox .hl { position: absolute; left: 22px; top: 16px; font: 700 24px "JetBrains Mono", monospace; color: var(--mint); }
+        #vramNum { position: absolute; right: 22px; top: 54px; font: 700 58px "JetBrains Mono", monospace; color: var(--amb); opacity: 0; }
+        #ramBox { position: absolute; left: 470px; top: 90px; width: 370px; height: 240px; border: 2px solid var(--bd); border-radius: 18px; background: #191E27; }
+        #ramBox .hl { position: absolute; left: 22px; top: 16px; font: 700 24px "JetBrains Mono", monospace; color: var(--mut); }
+        #ramNum { position: absolute; right: 22px; top: 54px; font: 700 58px "JetBrains Mono", monospace; color: #6B7689; opacity: 0; }
+        #pcie { position: absolute; left: 380px; top: 190px; width: 90px; height: 30px; border-radius: 6px; background: #2A3140; border: 1px solid var(--bd); opacity: 0; }
+        #pcielab { position: absolute; left: 372px; top: 232px; width: 110px; text-align: center; font: 700 19px "JetBrains Mono", monospace; color: var(--mut); opacity: 0; }
+        .mblk { position: absolute; width: 300px; height: 34px; border-radius: 8px; background: #2D6BFF; opacity: 0; }
+        #pdot { position: absolute; left: 400px; top: 198px; width: 14px; height: 14px; border-radius: 50%; background: var(--amb); opacity: 0; }
+        #ceiling { position: absolute; left: -20px; top: 64px; width: 840px; border-top: 3px dashed var(--amb); opacity: 0; }
+        #ceillab { position: absolute; right: 0; top: 56px; padding: 2px 8px; background: #14171D; font: 700 24px "JetBrains Mono", monospace; color: var(--amb); opacity: 0; }
+        #spdlab { position: absolute; left: 20px; top: 470px; font: 700 20px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mut); opacity: 0; }
+        #spdcurve { position: absolute; left: 20px; top: 500px; width: 420px; height: 140px; opacity: 0; }
+        #unibox { position: absolute; left: 20px; top: 90px; width: 760px; height: 340px; border: 3px solid var(--cob); border-radius: 20px; background: rgba(45,107,255,.08); transform-origin: 50% 50%; opacity: 0; }
+        #unibox .hl { position: absolute; left: 24px; top: 16px; font: 700 24px "JetBrains Mono", monospace; color: #8FB0FF; }
+        .core { position: absolute; top: 78px; width: 150px; height: 84px; border-radius: 12px; background: #2D6BFF; display: grid; place-items: center; font: 800 30px "Inter Tight", sans-serif; color: #fff; }
+        #memchips { position: absolute; left: 24px; right: 24px; top: 244px; height: 62px; border-radius: 12px; background: rgba(143,176,255,.16); border: 1px dashed #5E86FF; display: grid; place-items: center; font: 700 24px "JetBrains Mono", monospace; color: #C9D8FF; }
+        #zerobadge { position: absolute; left: 20px; top: 456px; opacity: 0; }
+        #capnum { position: absolute; left: 24px; top: 186px; font: 700 44px "JetBrains Mono", monospace; color: var(--amb); opacity: 0; }
+        #reserved { position: absolute; right: 0; top: 0; bottom: 0; width: 170px; border-radius: 0 17px 17px 0; opacity: 0; overflow: hidden; }
+        #reserved .rl { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 12px; font: 700 20px "JetBrains Mono", monospace; color: #F4F6F9; background: rgba(20,23,29,.45); }
+        #notfull { position: absolute; left: 20px; top: 540px; opacity: 0; }
+        #cheat { left: 360px; top: 290px; width: 1200px; height: 440px; padding: 48px 56px; opacity: 0; }
+        .crow { display: flex; align-items: center; gap: 30px; height: 160px; border-bottom: 1px solid #2A3140; opacity: .25; }
+        .crow:last-child { border-bottom: 0; }
+        .crow .who { width: 380px; font: 700 38px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .crow .arrow { font: 700 40px "JetBrains Mono", monospace; color: var(--mut); }
+        .crow .what { font: 800 40px "Inter Tight", sans-serif; letter-spacing: -.02em; color: var(--mut); }
+        .crow.on .who { color: var(--ink); } .crow.on .what { color: var(--amb); } .crow.on .arrow { color: var(--amb); }
+
+        /* tier chapter shared */
+        .tierhead { left: 96px; top: 130px; }
+        .tierhead .th { font: 900 104px "Inter Tight", sans-serif; letter-spacing: -.03em; line-height: .95; }
+        .tierhead .ts { margin-top: 14px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .gauge { position: absolute; left: 96px; top: 400px; width: 1728px; opacity: 0; }
+        .gauge .gl { display: flex; justify-content: space-between; font: 700 26px "JetBrains Mono", monospace; color: var(--mut); margin-bottom: 18px; }
+        .gbar { position: relative; height: 120px; border-radius: 16px; background: #0F1218; border: 2px solid var(--bd); overflow: hidden; }
+        .gzone { position: absolute; top: 0; bottom: 0; background: rgba(34,197,94,.16); border-left: 3px solid var(--mint); border-right: 3px solid var(--mint); display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: #7BEBA6; white-space: nowrap; }
+        .grest { position: absolute; top: 0; bottom: 0; background: #22000000; }
+        .gcap { margin-top: 18px; font: 600 26px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+
+        /* sc7 tier1 */
+        #t1ghostA, #t1ghostB { position: absolute; height: 74px; border-radius: 12px; display: grid; place-items: center; font: 700 26px "JetBrains Mono", monospace; color: var(--mut); border: 2px dashed #3A4356; opacity: 0; }
+        #t1ghostA { left: 96px; top: 640px; width: 520px; }
+        #t1ghostB { left: 640px; top: 640px; width: 420px; }
+        #t1small { left: 96px; top: 760px; opacity: 0; }
+        .mcard { position: absolute; top: 370px; width: 540px; height: 380px; padding: 34px 36px; opacity: 0; }
+        .mcard .name { margin-top: 54px; font: 700 44px "JetBrains Mono", monospace; letter-spacing: -.02em; color: var(--ink); }
+        .mcard .size { margin-top: 8px; font: 700 30px "JetBrains Mono", monospace; color: var(--amb); }
+        .mcard .mtrack { position: absolute; left: 36px; right: 36px; bottom: 100px; height: 22px; }
+        .mcard .mnote { position: absolute; left: 36px; bottom: 32px; font: 600 24px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .mcard .mtag { position: absolute; right: 30px; top: 30px; }
+        #mc1 { left: 96px; } #mc2 { left: 690px; } #mc3 { left: 1284px; }
+        #gfbad { left: 96px; top: 300px; width: 820px; opacity: 0; }
+        #gfbad2 { left: 1004px; top: 300px; width: 820px; opacity: 0; }
+        .glw { font: 800 46px "Inter Tight", sans-serif; letter-spacing: -.02em; margin-bottom: 26px; }
+        .gitem { display: flex; align-items: center; gap: 20px; height: 72px; font: 600 34px "Plus Jakarta Sans", sans-serif; color: var(--ink); opacity: 0; }
+        .gdot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+        #gbadcap { left: 96px; top: 766px; z-index: 3; font: 600 32px "Plus Jakarta Sans", sans-serif; color: var(--mut); opacity: 0; }
+        #punch { left: 0; top: 380px; width: 1920px; text-align: center; opacity: 0; }
+        #punch .a { display: inline-block; font: 900 110px "Inter Tight", sans-serif; letter-spacing: -.03em; padding: 6px 30px 14px; background: var(--amb); color: #111318; border-radius: 10px; }
+        #punch .b { margin-top: 34px; font: 800 54px "Inter Tight", sans-serif; letter-spacing: -.02em; color: #4A5466; }
+
+        /* sc8 tier2 */
+        #t2badge { left: 96px; top: 340px; opacity: 0; }
+        #t2cap { left: 96px; top: 510px; }
+        #t2table { left: 96px; top: 330px; width: 1728px; height: 480px; padding: 10px 34px; opacity: 0; }
+        .trow { position: relative; display: flex; align-items: center; height: 88px; border-bottom: 1px solid #262D3A; opacity: .3; }
+        .trow:last-child { border-bottom: 0; }
+        .trow .cn { width: 560px; font: 700 34px "JetBrains Mono", monospace; color: var(--ink); }
+        .trow .cs { width: 320px; font: 700 30px "JetBrains Mono", monospace; color: var(--amb); }
+        .trow .cd { flex: 1; font: 600 29px "Plus Jakarta Sans", sans-serif; color: var(--mut); }
+        .trow .cb { flex: none; }
+        .trow.hi { opacity: 1; }
+        #t2chips { position: absolute; left: 96px; top: 640px; width: 1728px; display: flex; gap: 22px; }
+        .t2chip { flex: 1; height: 130px; border-radius: 16px; background: var(--surf); border: 1px solid var(--bd); display: flex; align-items: center; gap: 18px; padding: 0 26px; font: 700 30px "Plus Jakarta Sans", sans-serif; opacity: 0; }
+        #ctxcard { left: 460px; top: 250px; width: 1000px; height: 540px; padding: 44px 52px; opacity: 0; }
+        #ctxcard .ct { font: 700 24px "JetBrains Mono", monospace; letter-spacing: .12em; color: var(--mut); }
+        #ctxval { font: 900 74px "Inter Tight", sans-serif; letter-spacing: -.02em; margin-top: 6px; }
+        #ctxtrack { position: relative; margin-top: 40px; height: 30px; border-radius: 15px; background: #0E1117; border: 1px solid var(--bd); }
+        #ctxfill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 14px; background: var(--mint); transform-origin: 0 50%; }
+        #ctxknob { position: absolute; left: 0; top: -12px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; background: #F4F6F9; border: 5px solid #14171D; }
+        #ctxticks { display: flex; justify-content: space-between; margin-top: 20px; font: 600 22px "JetBrains Mono", monospace; color: var(--mut); }
+        #fanwrap { position: absolute; right: 52px; top: 44px; display: flex; align-items: center; gap: 16px; opacity: 0; }
+        #fan { width: 64px; height: 64px; transform-origin: 50% 50%; }
+        #qkvrow { position: absolute; left: 52px; right: 52px; bottom: 44px; height: 104px; border-radius: 16px; background: #171C25; border: 1px solid var(--bd); display: flex; align-items: center; gap: 22px; padding: 0 28px; }
+        #qkvtog { width: 84px; height: 44px; border-radius: 22px; background: #2A3140; position: relative; }
+        #qkvdot { position: absolute; left: 5px; top: 6px; width: 32px; height: 32px; border-radius: 50%; background: #8B97AC; }
+        #qkvtxt { font: 700 32px "Plus Jakarta Sans", sans-serif; }
+      </style>
+
+      <!-- ============ SCENE 6 · VRAM vs UNIFIED MEMORY 2:42–4:02 [DARK] ============ -->
+      <div class="scene" id="s6">
+        <div class="abs" id="s6headL"><div class="h3 coral">DEDICATED VRAM</div></div>
+        <div class="abs" id="s6headR"><div class="h3 cobalt">UNIFIED MEMORY</div></div>
+        <div class="abs" id="divider"></div>
+
+        <div class="abs" id="left">
+          <div class="abs hwlab" id="leftcap" style="position: absolute; left: 0; top: 0">WINDOWS / LINUX · NVIDIA / AMD</div>
+          <div id="vramBox">
+            <div class="hl">GPU VRAM (FAST)</div>
+            <div id="vramNum">8 GB VRAM</div>
+          </div>
+          <div id="ramBox">
+            <div class="hl">SYSTEM RAM</div>
+            <div id="ramNum">16 GB RAM</div>
+          </div>
+          <div id="pcie"></div>
+          <div id="pcielab">PCIe BUS</div>
+          <div id="pdot"></div>
+          <div id="mblk1" class="mblk" style="left: 50px; top: 246px"></div>
+          <div id="mblk2" class="mblk" style="left: 50px; top: 286px"></div>
+          <div id="mblk3" class="mblk" style="left: 50px; top: 138px; background: #EF4444"></div>
+          <div id="mblk4" class="mblk" style="left: 50px; top: 178px; background: #EF4444"></div>
+          <div id="ceillab">HARD FAST CEILING = 8 GB</div>
+          <div id="ceiling"></div>
+          <div id="spdlab">SPEED</div>
+          <svg id="spdcurve" viewBox="0 0 420 140" fill="none">
+            <path id="spdpath" d="M10 40 C110 40 150 42 190 46 C230 52 250 120 300 126 L410 128" stroke="#EF4444" stroke-width="6" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="520"/>
+          </svg>
+        </div>
+
+        <div class="abs" id="right">
+          <div class="abs hwlab" id="rightcap" style="position: absolute; left: 20px; top: -4px">APPLE SILICON</div>
+          <div id="unibox">
+            <div class="hl">APPLE SILICON · UNIFIED MEMORY</div>
+            <div class="core" id="coreCpu" style="left: 24px">CPU</div>
+            <div class="core" id="coreGpu" style="left: 194px">GPU</div>
+            <div id="capnum">32 GB / 64 GB</div>
+            <div id="memchips">SAME MEMORY CHIPS</div>
+            <div id="reserved"><div class="rl">macOS<br/>RESERVED<br/>SLICE</div></div>
+          </div>
+          <div class="abs tag tag-mint" id="zerobadge">ZERO PCIe BOTTLENECK</div>
+          <div class="abs tag tag-coral" id="notfull">NOT 100% AVAILABLE</div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 6B · CHEAT SHEET 3:50–4:03 ============ -->
+      <div class="scene" id="s6b">
+        <div class="card abs" id="cheat">
+          <div class="crow" id="crow1">
+            <div class="who">DEDICATED GPU</div>
+            <div class="arrow">→</div>
+            <div class="what">MATCH TO VRAM</div>
+          </div>
+          <div class="crow" id="crow2">
+            <div class="who">APPLE SILICON</div>
+            <div class="arrow">→</div>
+            <div class="what">MATCH TO TOTAL RAM (minus OS)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 7 · TIER 1 · 8 GB 4:03–5:09 ============ -->
+      <div class="scene" id="s7">
+        <div class="abs tierhead" id="t1head">
+          <div class="th">TIER 1 · <span class="amber">8 GB</span></div>
+          <div class="ts">Entry-level laptop / 8 GB GPU</div>
+        </div>
+
+        <div class="abs" id="t1ghostA"><span>70B — does not fit</span></div>
+        <div class="abs" id="t1ghostB"><span>32B — does not fit</span></div>
+        <div class="abs" id="t1small"><div class="tag tag-mint">SMALL · MODERN</div></div>
+
+        <div class="gauge" id="g1">
+          <div class="gl"><span>8 GB TOTAL MEMORY</span><span class="mint">TARGET ≤ ~4 GB WEIGHTS</span></div>
+          <div class="gbar">
+            <div class="gzone" id="g1zone" style="left: 0; width: 52%">≤ ~4 GB WEIGHTS</div>
+          </div>
+          <div class="gcap">Leave the other half for KV cache and the OS.</div>
+        </div>
+
+        <div class="card mcard" id="mc1">
+          <div class="name">qwen3.5:4b</div>
+          <div class="size">~3.3–4.0 GB</div>
+          <div class="mtag tag tag-cobalt">ALL-ROUNDER</div>
+          <div class="track mtrack"><div class="fill mcbar" style="width: 88%; background: #2D6BFF"></div></div>
+          <div class="mnote">Ollama library</div>
+        </div>
+        <div class="card mcard" id="mc2">
+          <div class="name">llama3.2:3b</div>
+          <div class="size">~2.0 GB</div>
+          <div class="mtag tag tag-mint">FAST / LIGHT</div>
+          <div class="track mtrack"><div class="fill mcbar" style="width: 46%; background: #22C55E"></div></div>
+          <div class="mnote">Ollama library</div>
+        </div>
+        <div class="card mcard" id="mc3">
+          <div class="name" style="font-size: 38px">deepseek-r1:1.5b</div>
+          <div class="size">~1.1 GB</div>
+          <div class="mtag tag tag-amber">TINY REASONER</div>
+          <div class="track mtrack"><div class="fill mcbar" style="width: 26%; background: #F6D32D"></div></div>
+          <div class="mnote amber">Narrow tasks · light reasoning</div>
+        </div>
+
+        <div class="abs" id="gfbad">
+          <div class="glw mint">GOOD FOR</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Offline drafting</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Rewriting emails</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Short note summaries</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Basic translation</div>
+          <div class="gitem"><span class="gdot" style="background: #22C55E"></span>Simple lookups</div>
+        </div>
+        <div class="abs" id="gfbad2">
+          <div class="glw coral">BAD AT</div>
+          <div class="gitem"><span class="gdot" style="background: #EF4444"></span>Multi-file coding</div>
+          <div class="gitem"><span class="gdot" style="background: #EF4444"></span>Deep factual recall</div>
+          <div class="gitem"><span class="gdot" style="background: #EF4444"></span>Huge document dumps</div>
+        </div>
+        <div class="abs" id="gbadcap">Smaller knowledge · shorter thread</div>
+
+        <div class="abs" id="punch">
+          <div class="a">FAST POCKET NOTEBOOK</div>
+          <div class="b">≠ Senior Engineer</div>
+        </div>
+      </div>
+
+      <!-- ============ SCENE 8 · TIER 2 · 16 GB 5:10–6:20 ============ -->
+      <div class="scene" id="s8">
+        <div class="abs tierhead" id="t2head">
+          <div class="th">TIER 2 · <span class="amber">16 GB</span></div>
+          <div class="ts">The most common developer laptop tier</div>
+        </div>
+        <div class="abs" id="t2badge"><div class="tag tag-cobalt">MOST COMMON DEV LAPTOP · FIRST DAILY DRIVER</div></div>
+
+        <div class="gauge" id="g2" style="top: 470px">
+          <div class="gl"><span>16 GB TOTAL MEMORY</span><span class="mint">TARGET ~6 – 9 GB WEIGHTS</span></div>
+          <div class="gbar">
+            <div class="gzone" style="left: 37.5%; width: 23%">~6 - 9 GB WEIGHTS</div>
+          </div>
+          <div class="gcap"><span class="amber">Keep context reasonable.</span></div>
+        </div>
+
+        <div class="card abs" id="t2table">
+          <div class="trow" id="tr1">
+            <div class="cn">qwen3.5:9b</div><div class="cs">~6.6–7.6 GB</div><div class="cd">Strong everyday quality</div>
+            <div class="cb"><div class="tag tag-slate" style="font-size: 20px">ALL-ROUND</div></div>
+          </div>
+          <div class="trow" id="tr2">
+            <div class="cn">gemma4:12b</div><div class="cs">~7.1–8.0 GB</div><div class="cd">General + Multimodal</div>
+            <div class="cb"><div class="tag tag-cobalt" style="font-size: 20px">MULTIMODAL</div></div>
+          </div>
+          <div class="trow" id="tr3">
+            <div class="cn">deepseek-r1:8b</div><div class="cs">~5 GB</div><div class="cd">Compact step-by-step reasoning</div>
+            <div class="cb"><div class="tag tag-slate" style="font-size: 20px">REASONING</div></div>
+          </div>
+          <div class="trow" id="tr4">
+            <div class="cn">deepseek-r1:14b</div><div class="cs">~9.0 GB</div><div class="cd">Close extra apps · modest context</div>
+            <div class="cb"><div class="tag tag-amber" style="font-size: 20px">TIGHT FIT</div></div>
+          </div>
+        </div>
+
+        <div id="t2chips">
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">01</span>Daily Chat</div>
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">02</span>Cleaner Writing</div>
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">03</span>Coding Q&amp;A</div>
+          <div class="t2chip"><span class="cobalt mono" style="font-size: 30px">04</span>Medium Docs</div>
+        </div>
+
+        <div class="card abs" id="ctxcard">
+          <div class="ct">CONTEXT WINDOW</div>
+          <div id="ctxval">8K</div>
+          <div id="fanwrap">
+            <svg id="fan" viewBox="0 0 64 64" fill="none" stroke="#9AA4B5" stroke-width="3.6" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><path d="M32 32 C26 22 28 10 34 10 C40 10 40 22 32 32 M32 32 C42 28 54 32 52 38 C50 44 38 40 32 32 M32 32 C28 42 16 48 12 42 C8 36 22 32 32 32"/></svg>
+            <div class="mono" id="fanlab" style="font-size: 22px; color: #9AA4B5">fan: ok</div>
+          </div>
+          <div id="ctxtrack"></div>
+          <div id="ctxtrackwrap" style="position: relative; margin-top: -30px; height: 30px; pointer-events: none">
+            <div id="ctxknob"></div>
+          </div>
+          <div id="ctxticks"><span>4K</span><span>8K</span><span>16K</span><span>32K</span><span>64K</span><span>128K</span></div>
+          <div id="qkvrow">
+            <div id="qkvtog"><div id="qkvdot"></div></div>
+            <div id="qkvtxt">Quantized KV Cache</div>
+            <div class="mono muted" id="qkvstate" style="margin-left: auto; font-size: 26px">OFF</div>
+          </div>
+        </div>
+      </div>
