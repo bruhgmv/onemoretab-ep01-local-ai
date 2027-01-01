@@ -106,6 +106,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p out renders
           ls -lh renders/
           rm -f renders/list.txt
           for i in 0 1 2 3 4 5 6 7; do
