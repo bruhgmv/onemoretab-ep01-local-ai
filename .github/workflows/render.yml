@@ -21,8 +21,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install audio deps
-        run: pip install numpy
+      - name: Install ffmpeg + audio deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install numpy
       - name: Build mix (VO + sparse SFX, -14 LUFS)
         run: python tools/build_audio.py
       - name: Upload mix
@@ -44,23 +47,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
       - name: Ensure Chrome for render
         run: npx --yes hyperframes@${{ env.HF_VERSION }} browser ensure
       - name: Render shard ${{ matrix.shard }}
         shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          S=$(( matrix.shard * 84 ))
+          S=$(( SHARD * 84 ))
           E=$(( S + 84 ))
           if [ "$E" -gt 671 ]; then E=671; fi
-          if [ "$S" -ge 671 ]; then S=664; fi
-          echo "shard ${{ matrix.shard }}: $S -> $E"
+          echo "shard ${SHARD}: ${S} -> ${E}"
           mkdir -p renders
           npx --yes hyperframes@${{ env.HF_VERSION }} render . \
-            -o "renders/shard_${{ matrix.shard }}.mp4" \
+            -o "renders/shard_${SHARD}.mp4" \
             --start "$S" --end "$E" \
             --quality delivery --workers 4 --strict
           ls -lh renders/
+          ffprobe -v error -select_streams v:0 -count_frames \
+            -show_entries stream=nb_read_frames,r_frame_rate,width,height -of default=nw=1 "renders/shard_${SHARD}.mp4"
       - uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.shard }}
@@ -78,8 +88,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install QA deps
-        run: pip install numpy pillow
+      - name: Install ffmpeg + QA deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install numpy pillow
       - uses: actions/download-artifact@v4
         with:
           name: audio-mix
